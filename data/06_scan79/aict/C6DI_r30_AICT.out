@@ -1,0 +1,18 @@
+ Supermolecule formatted chechpoint file:
+ NBasis=        1220
+ Reading supermolecular MO energies and coefficients completed.
+ Reading Overlap completed.
+ Constructing supermolecular Fock matrix completed.
+ Molecule 1 formatted checkpoint file:
+ NBasis1=         610
+ Reading molecule 1 MO energies and coefficients completed.
+ Molecule 2 formatted checkpoint file:
+ NBasis2=         610
+ Reading molecule 2 MO energies and coefficients completed.
+ The lowest and highest number of selected orbital ranges for molecule 1 and 2, 
+ respectively:
+ #MO1 #MO2     e1 eV     e2 eV     J meV         S    ee1 eV    ee2 eV    Je meV  Je cm^-1
+  120  120    -6.177    -6.140   -41.577     0.003    -6.177    -6.140   -21.905  -176.678
+  120  121    -6.177    -3.233    81.071    -0.005    -6.177    -3.233    55.288   445.926
+  121  120    -3.274    -6.140   -95.617     0.006    -3.273    -6.139   -66.126  -533.341
+  121  121    -3.274    -3.233   -77.731     0.009    -3.273    -3.233   -49.000  -395.210

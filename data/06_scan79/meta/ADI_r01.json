@@ -1,0 +1,18 @@
+{
+ "name": "ADI_r01",
+ "rawcore": "ADI",
+ "idx": "0214",
+ "sample": 8,
+ "class": "magic",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/ADI_r01.cif",
+ "nA": 38,
+ "natoms": 76,
+ "d": 3.4688483254345375,
+ "delta": 53.371587650764994,
+ "ovl": 0.617610357741246,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.50430346,
+ "face": true
+}

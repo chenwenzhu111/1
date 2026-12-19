@@ -1,0 +1,18 @@
+{
+ "name": "TDI_r04",
+ "rawcore": "cTDI",
+ "idx": "0244",
+ "sample": 17,
+ "class": "magic",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/TDI_r04.cif",
+ "nA": 60,
+ "natoms": 120,
+ "d": 3.566997297934868,
+ "delta": 56.81437209498286,
+ "ovl": 0.8398021977508322,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.26516485,
+ "face": true
+}

@@ -1,0 +1,18 @@
+{
+ "name": "C5DI_r08",
+ "rawcore": "TDI2",
+ "idx": "0006",
+ "sample": 48,
+ "class": "small",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/C5DI_r08.cif",
+ "nA": 50,
+ "natoms": 100,
+ "d": 3.2177490723087767,
+ "delta": 39.63330578444398,
+ "ovl": 0.5786407771747301,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 5.0107255,
+ "face": true
+}

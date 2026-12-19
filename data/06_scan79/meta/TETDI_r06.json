@@ -1,0 +1,18 @@
+{
+ "name": "TETDI_r06",
+ "rawcore": "bNDI",
+ "idx": "0028",
+ "sample": 19,
+ "class": "magic",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/TETDI_r06.cif",
+ "nA": 44,
+ "natoms": 88,
+ "d": 3.491170505835596,
+ "delta": 58.243521806681265,
+ "ovl": 0.5996514013049679,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.25845194,
+ "face": true
+}

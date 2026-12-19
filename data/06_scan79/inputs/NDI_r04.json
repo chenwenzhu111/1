@@ -1,0 +1,18 @@
+{
+ "name": "NDI_r04",
+ "rawcore": "NDI2",
+ "idx": "0118",
+ "sample": 44,
+ "class": "magic",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/NDI_r04.cif",
+ "nA": 32,
+ "natoms": 64,
+ "d": 3.334278445582812,
+ "delta": 51.34061319203265,
+ "ovl": 0.5165804650617344,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.50583696,
+ "face": true
+}

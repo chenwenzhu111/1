@@ -1,0 +1,10 @@
+﻿core,说明,SMILES,MW
+C8,母核1,Cn1c(=O)c2cc3cc4c(=O)n(C)c(=O)c4cc3cc2c1=O,294.064
+C629,母核2,Cn1c(=O)c2cc3cc4cc5c(=O)n(C)c(=O)c5cc4cc3cc2c1=O,344.08
+C981,母核3,Cn1c(=O)c2c3ccc4ccc5c6c(=O)n(C)c(=O)c6c6ccc7ccc(c2c1=O)c1c7c6c5c4c31,466.095
+C1091,母核4,Cn1c(=O)c2cc3ccc4cc5c(=O)n(C)c(=O)c6cc7ccc8cc(c1=O)c2c1c3c4c(c56)c7c81,466.095
+C3767,母核5,CN1C(=O)c2ccc3c4c(ccc(c24)C1=O)C(=O)N(C)C3=O,294.064
+C3824,母核6,CN1C(=O)c2c3ccccc3c3c4c(c5ccccc5c(c24)C1=O)C(=O)N(C)C3=O,394.095
+C5585,母核7,CN1C(=O)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=O)c64)C(=O)N(C)C5=O,418.095
+C5666,母核8,CN1C(=O)c2ccc3c4ccc5c6ccc7c8c(ccc(c9ccc(c%10ccc(c2c3%10)C1=O)c4c59)c86)C(=O)N(C)C7=O,542.127
+C5780,母核9,Cn1c(=O)c2cc3c4ccccc4c4cc5c(=O)n(C)c(=O)c6cc7c8ccccc8c8cc(c1=O)c2c1c3c4c(c56)c7c81,566.127

@@ -1,0 +1,18 @@
+{
+ "name": "PDI_r18",
+ "rawcore": "bPDI",
+ "idx": "0275",
+ "sample": 46,
+ "class": "small",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/PDI_r18.cif",
+ "nA": 46,
+ "natoms": 92,
+ "d": 3.475793613945561,
+ "delta": 42.447259267691166,
+ "ovl": 0.6334581774201642,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 5.23002625,
+ "face": true
+}

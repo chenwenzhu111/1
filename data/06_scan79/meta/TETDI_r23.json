@@ -1,0 +1,18 @@
+{
+ "name": "TETDI_r23",
+ "rawcore": "bNDI",
+ "idx": "0028",
+ "sample": 47,
+ "class": "large",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/TETDI_r23.cif",
+ "nA": 44,
+ "natoms": 88,
+ "d": 3.271922598211943,
+ "delta": 80.14148069312496,
+ "ovl": 0.6505683994175586,
+ "pn": 0.22863825307946514,
+ "la": 0.2553855954856032,
+ "L": 4.413525031101613,
+ "face": true
+}

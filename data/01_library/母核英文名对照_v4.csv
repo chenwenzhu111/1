@@ -1,0 +1,10 @@
+﻿原编号,简称,英文名称,命名类型,SMILES,MW
+C8,NDI,"Naphthalene Diimide (N,N'-dimethyl-1,4,5,8-naphthalenetetracarboxylic diimide)",公认,Cn1c(=O)c2cc3cc4c(=O)n(C)c(=O)c4cc3cc2c1=O,294.064
+C629,ADI,"Anthracene Diimide (N,N'-dimethyl-anthracenetetracarboxylic diimide)",文献次常用,Cn1c(=O)c2cc3cc4cc5c(=O)n(C)c(=O)c5cc4cc3cc2c1=O,344.08
+C981,TDI,"Terrylene Diimide (N,N'-dimethyl-terrylenetetracarboxylic diimide)",公认系列,Cn1c(=O)c2c3ccc4ccc5c6c(=O)n(C)c(=O)c6c6ccc7ccc(c2c1=O)c1c7c6c5c4c31,466.095
+C1091,TDI2,"Terrylene Diimide, isomer (N,N'-dimethyl, C30H14N2O4)",拟定,Cn1c(=O)c2cc3ccc4cc5c(=O)n(C)c(=O)c6cc7ccc8cc(c1=O)c2c1c3c4c(c56)c7c81,466.095
+C3767,NDI2,"Naphthalene Diimide, isomer (N,N'-dimethyl, C16H10N2O4)",拟定,CN1C(=O)c2ccc3c4c(ccc(c24)C1=O)C(=O)N(C)C3=O,294.064
+C3824,bNDI,"Benzannulated Naphthalene Diimide (N,N'-dimethyl)",拟定,CN1C(=O)c2c3ccccc3c3c4c(c5ccccc5c(c24)C1=O)C(=O)N(C)C3=O,394.095
+C5585,bPDI,"Benzannulated Perylene Diimide (N,N'-dimethyl)",拟定,CN1C(=O)c2ccc3c4ccc5c6c(ccc(c7ccc(c2c37)C1=O)c64)C(=O)N(C)C5=O,418.095
+C5666,cTDI,"Core-extended Terrylene Diimide (N,N'-dimethyl)",拟定,CN1C(=O)c2ccc3c4ccc5c6ccc7c8c(ccc(c9ccc(c%10ccc(c2c3%10)C1=O)c4c59)c86)C(=O)N(C)C7=O,542.127
+C5780,5DI,"Pentarylene-type Diimide (N,N'-dimethyl)",拟定(文献系列 5DI),Cn1c(=O)c2cc3c4ccccc4c4cc5c(=O)n(C)c(=O)c6cc7c8ccccc8c8cc(c1=O)c2c1c3c4c(c56)c7c81,566.127

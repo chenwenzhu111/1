@@ -1,0 +1,18 @@
+{
+ "name": "bNDI_r31",
+ "rawcore": "NDI",
+ "idx": "0263",
+ "sample": 0,
+ "class": "small",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/bNDI_r31.cif",
+ "nA": 32,
+ "natoms": 64,
+ "d": 3.3151524874875964,
+ "delta": 44.48488120864186,
+ "ovl": 0.5208890390547599,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.84922504,
+ "face": true
+}

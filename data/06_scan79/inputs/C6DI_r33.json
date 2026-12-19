@@ -1,0 +1,18 @@
+{
+ "name": "C6DI_r33",
+ "rawcore": "TDI",
+ "idx": "0086",
+ "sample": 28,
+ "class": "magic",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/C6DI_r33.cif",
+ "nA": 50,
+ "natoms": 100,
+ "d": 3.460523807828389,
+ "delta": 49.18222121485866,
+ "ovl": 0.6645067388062929,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.619667529999999,
+ "face": true
+}

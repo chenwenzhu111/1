@@ -1,0 +1,18 @@
+{
+ "name": "DCDI_r23",
+ "rawcore": "5DI",
+ "idx": "0282",
+ "sample": 34,
+ "class": "magic",
+ "wanted": "magic",
+ "cif": "data/06_scan79/cifs/DCDI_r23.cif",
+ "nA": 62,
+ "natoms": 124,
+ "d": 3.2641090909505737,
+ "delta": 53.84281562632967,
+ "ovl": 0.663036496165751,
+ "pn": 0.0,
+ "la": 0.0,
+ "L": 4.50162458,
+ "face": true
+}

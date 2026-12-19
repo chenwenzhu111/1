@@ -1,0 +1,99 @@
+# Magic-angle stacking in conjugated diimide crystals: data and code archive
+
+This repository accompanies the manuscript **"High-Throughput Prediction and Screening of Magic-Angle Stacking in Conjugated Diimide Crystals"** (v23) and its Supporting Information.
+
+It contains the molecular library, the UMA energy rankings of all Clari-sampled candidates, the per-CIF geometric screening results, the experimental reference structures, the TD-DFT monomer checks, and the 79-dimer slip-angle scan (inputs, outputs and summary), together with the scripts that produced them.
+
+## Repository layout
+
+```
+code/
+  common/            repo_paths.py — repository-relative path helper used by all scripts
+  01_library/        RDKit library construction (9 cores x 24 substituents -> 2700 molecules)
+  02_csp_uma/        Clari batch sampling wrapper and UMA ranking/reranking scripts
+  03_screening/      Magic-angle geometric screening, infinite-stack test, statistics, sensitivity
+  04_experimental/   Analysis of the 14 experimental magic-angle crystals
+  05_tddft/          TD-DFT monomer transition-dipole check (N-N axis proxy)
+  06_scan79/         Slip-angle scan of 79 predicted dimers: kappa^2, J_C, AICT transfer integrals, UMA E_int
+  07_mbpbi/          mb-PBI (COD 8000265) vs PDI/0275 comparison (15-molecule cluster, PXRD, dimers)
+data/
+  01_library/        Molecule index (2700), full 5625 library, core/substituent lists, cdxml inputs
+  02_csp_uma/        UMA energy and rank of all 135000 Clari candidates
+  03_screening/      magic_screen_top10.csv (27000 rows) + statistics + sensitivity + intermediate tables
+  04_experimental/   14 experimental CIFs and geometric statistics
+  05_tddft_monomers/ 27 monomer TD-DFT results and transition dipoles
+  06_scan79/         79-dimer summary, source CIFs, Gaussian/AICT inputs, AICT outputs, metadata, summary tables
+  07_mbpbi/          mb-PBI comparison data and PDI/0275 Top-10 predicted CIFs
+figures/             Figures used in the manuscript and SI
+```
+
+Large binary files (Gaussian fchk files, the 27000 Top-10 CIFs) are distributed as release assets; see **LARGE_FILES.md**.
+
+## Data dictionary
+
+See **[DATA_DICTIONARY.md](DATA_DICTIONARY.md)** for the fields of every table.
+
+## Running the code locally
+
+All scripts are plain Python (plus one bash wrapper for Clari batch sampling). They use only paths relative to the repository root (`code/common/repo_paths.py`) and never contact any remote host. Scripts read archived inputs from `data/` and write results to `output/` (created on demand).
+
+1. **Clone the repository** and unpack the release assets you need into `data/` (see `LARGE_FILES.md`):
+
+   | asset | unpack to | needed for |
+   |---|---|---|
+   | `top10_cifs.zip` | `data/top10_cifs/` | 03_screening, 04_experimental, 05_tddft, 06_scan79, 07_mbpbi (full re-run) |
+   | `06_scan79_fchk.tar.gz` | `data/06_scan79_fchk/` | 06_scan79 (`kappa.py`, `aict_analysis.py`, `bright_kappa.py`) |
+   | `05_tddft_monomers_fchk.tar.gz` | `data/05_tddft_monomers_fchk/` | 05_tddft (`td_vectors.py`, `bright_kappa.py`) |
+   | `06_scan79_slipscan_fchk.tar.gz` | `data/06_scan79_slipscan_fchk/` | 06_scan79 (`scan_jc.py`, `column_n.py`, `column_zero.py`, `kappa.py`) |
+
+   Every path can be overridden with an environment variable: `CIF_ROOT`, `SCAN79_FCHK`, `TDDFT_FCHK`, `SLIPSCAN_FCHK`, `UMA_WEIGHTS`, `CLARI_OUT`, `PERF_FCHK` (see the docstring of `code/common/repo_paths.py`).
+
+2. **Install the Python dependencies**:
+
+   ```
+   pip install numpy scipy matplotlib rdkit networkx openpyxl ase pyyaml
+   ```
+
+   Only the generative steps need extra packages: Clari (`clari` package and `clari-huge.ckpt`, from the Clari release) and UMA/fairchem (`fairchem-core`, `uma-s-1p2.pt` and its `references/` folder, from the FairChem release). Model weights are not redistributed here.
+
+3. **External programs** (called as command-line tools, not bundled):
+
+   - Gaussian 16 Revision A.03 — TD-DFT of the monomers and dimer single points
+   - AICT (Y. Yi) — orthogonalized-projection transfer integrals
+   - Clari (`python -m clari.inference.core/rank/export`) — crystal structure sampling (see `code/02_csp_uma/run_batch_local.sh`)
+
+### What can be re-run from the archive alone
+
+Many scripts are post-processing steps whose inputs are archived tables and can be run immediately after cloning:
+
+| script | reads | writes |
+|---|---|---|
+| `code/01_library/parse_v4.py`, `gen_magic_v4.py`, `dedup_v4.py`, `prepare_batch.py` | `data/01_library/input/*.cdxml` | `output/01_library/` (reproduces `index_2700.csv`, 2700 molecules) |
+| `code/03_screening/eval_v12.py` | `data/03_screening/top10_v9_ranked.csv`, `dimers_all.csv.gz` | statistics on stdout |
+| `code/03_screening/stats.py`, `sens_sum.py` | archived `full50.json.gz`, `funnel.json`, `sens/*.json` | `output/03_screening/stats.json`, `sens.json` |
+| `code/04_experimental/exp_contacts.py`, `exp_dimers.py`, `exp_screen.py` | `data/04_experimental/cifs/*.cif` | `output/04_experimental/` |
+| `code/06_scan79/stats18.py`, `make_xlsx9.py`, `select_percore.py` | `data/06_scan79/scan79_all.json`, `meta/*.json` | `output/06_scan79/` |
+| `code/07_mbpbi/fig_mbpbi.py`, `fig7_v9.py` | `data/07_mbpbi/` | `output/07_mbpbi/fig_mbpbi.png`, `fig7.png` |
+
+The screening scripts that touch the 27000 CIFs (`run_v12_full.py`, `extend.py`, `funnel.py`, `ovl_excl.py`, `rep_geom.py`, `sens.py`, `walk_check.py`) need `top10_cifs.zip` unpacked into `data/top10_cifs/`. The fchk-based scripts (`td_vectors.py`, `kappa.py`, `scan_jc.py`, `column_n.py`, `column_zero.py`, `bright_kappa.py`) need the corresponding fchk release assets. `uma_eint.py` needs the UMA checkpoint (`UMA_WEIGHTS`), and `omc_rerank.py` / `rank_v9.py` / `run_batch_local.sh` need Clari (`CLARI_HOME`, `CKPT`, `CLARI_OUT`).
+
+### Software versions used for the production run
+
+- Python 3.12, NumPy, SciPy, RDKit, NetworkX, matplotlib, openpyxl, ASE, PyYAML
+- Clari (`clari-huge` checkpoint) — generative crystal structure prediction
+- UMA (`uma-s-1p2`, task `omc` for ranking, task `omol` for dimer interaction energies)
+- Gaussian 16 Revision A.03 (B3LYP/6-31G(d) TD-DFT; B3LYP/6-31G(d,p) dimer single points)
+- AICT (orthogonalized projection transfer integrals)
+
+Model weights are not redistributed here; please obtain them from the original releases.
+
+## How to cite
+
+Manuscript in preparation (v23). Repository: https://github.com/chenwenzhu111/1
+
+## Notes on file naming
+
+- `core` uses the final names: `C-6-DI`, `C-5-DI`, `PDI`, `TDI`, `DCDI`, `ADI`, `β-NDI`, `NDI`, `TETDI`.
+- `rawcore` is the original directory name used by Clari: `5DI`=DCDI, `ADI`=ADI, `NDI`=β-NDI, `NDI2`=NDI, `TDI`=C-6-DI, `TDI2`=C-5-DI, `bNDI`=TETDI, `bPDI`=PDI, `cTDI`=TDI. In `top10_cifs.zip` β-NDI is written `bNDI`.
+- `rank` in data files is 0-based (0 = lowest UMA energy); the manuscript "位次" is `rank` + 1.
+- `sample` is the Clari sampling index (0–49).
