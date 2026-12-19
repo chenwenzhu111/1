@@ -6,6 +6,7 @@
 #  - hole/electron transfer integrals (dimer projection, orthogonalised) for HOMO and LUMO
 import re, json, sys, os
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fchk_ao import read_fchk, overlap, mo_coeff
 
 HART = 27.211386

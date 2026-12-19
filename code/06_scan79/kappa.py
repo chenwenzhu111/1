@@ -5,6 +5,7 @@ import repo_paths as RP
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common'))
 import repo_paths as RP
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fchk_ao import read_fchk, overlap, mo_coeff
 
 D = RP.slipscan_fchk_dir()

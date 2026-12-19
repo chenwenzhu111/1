@@ -6,6 +6,7 @@ import repo_paths as RP
 # AICT outputs are in data/06_scan79/aict/.
 import os, re, json, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fchk_ao import read_fchk, overlap, mo_coeff
 
 D = os.path.join(RP.data_path('06_scan79', 'aict'))

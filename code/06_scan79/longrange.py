@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import repo_paths as RP
 # and the displacement vector of each predicted dimer (transition charges of A, calibrated to its TD-DFT dipole).
 import numpy as np, json, csv
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fchk_ao import read_fchk, overlap, mo_coeff
 import analyze_perf
 R = analyze_perf.R
