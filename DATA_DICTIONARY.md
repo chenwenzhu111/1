@@ -9,9 +9,9 @@ TDI=C-6-DI, TDI2=C-5-DI, bNDI=TETDI, bPDI=PDI, cTDI=TDI.
 | file | rows | content |
 |---|---|---|
 | `index_2700.csv` | 2700 | final library: core, idx (0001–0300), sub1, sub1_class, sub2, sub2_class, SMILES, MW |
-| `MagicAngle_v4_Top5625.csv` | 5625 | all ordered core × substituent × substituent combinations before deduplication (core, sub1, sub1_class, sub2, sub2_class, SMILES, MW, type) |
+| `MagicAngle_v4_Top5184.csv` | 5184 | all ordered core × substituent × substituent combinations before deduplication (24 substituents, S1–S24; core, sub1, sub1_class, sub2, sub2_class, SMILES, MW, type) |
 | `母核清单_v4.csv` | 9 | core SMILES (N-methyl form): core, 说明, SMILES, MW |
-| `取代基清单_v4.csv` | 25 | substituent SMILES: sub, SMILES, 类别, MW |
+| `取代基清单_v4.csv` | 24 | substituent SMILES: sub (S1–S24), SMILES, 类别, MW, cdxml_fragment (fragment id in 取代基.cdxml) |
 | `母核英文名对照_v4.csv` | — | mapping of core codes to English abbreviations |
 | `input/` | — | cdxml inputs (`魔角母核.cdxml`, `取代基.cdxml`) and `parsed_cores_subs.json` |
 

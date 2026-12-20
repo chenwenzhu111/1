@@ -21,7 +21,7 @@ plt.rcParams['mathtext.fontset'] = 'stix'
 SYM = {1: 'H', 6: 'C', 7: 'N', 8: 'O', 9: 'F', 16: 'S', 17: 'Cl', 35: 'Br', 53: 'I'}
 CORE = {'5DI': 'DCDI', 'ADI': 'ADI', 'NDI': 'β-NDI', 'NDI2': 'NDI', 'TDI': 'C-6-DI', 'TDI2': 'C-5-DI',
         'bNDI': 'TETDI', 'bPDI': 'PDI', 'cTDI': 'TDI'}
-SUB = {'S1126': 'DTFMP', 'S1177': 'TPh', 'S652': 'TMeOPh'}
+SUB = {'S8': 'DTFMP', 'S10': 'TPh', 'S6': 'TMeOPh'}   # substituent labels S1-S24 (code/common/substituent_ids.py)
 ORDER = ['C-6-DI', 'C-5-DI', 'PDI', 'TDI', 'DCDI', 'ADI', 'β-NDI', 'NDI', 'TETDI']
 COL = {'DTFMP': '#2B6CA3', 'TPh': '#D9822B', 'TMeOPh': '#7B4FA0'}
 INK = '#1F2937'; GREY = '#9AA3AE'; TEAL = '#2E9C78'
@@ -30,6 +30,7 @@ FMIN = 0.1
 res = {}
 for f in sorted(glob.glob(os.path.join(FCHK_DIR, '*.fchk'))):
     raw, sub = os.path.basename(f)[:-5].rsplit('_', 1)
+    if raw not in CORE or sub not in SUB: continue          # redo_* files are handled below
     d = tdm.read_fchk(f)
     Z = d['Atomic numbers']; X = d['Current cartesian coordinates'].reshape(-1, 3) * 0.529177
     ev = d['ETran state values'].reshape(-1, 16)[:5]
@@ -59,9 +60,9 @@ for f in sorted(glob.glob(os.path.join(FCHK_DIR, '*.fchk'))):
         Nxy=[((X[i] - c) @ np.vstack([ul, us]).T).tolist() for i in imN])
     assert abs(ang3 - next(mm for mm in json.load(open(RP.data_path('05_tddft_monomers', 'monomer_td_27.json'), encoding='utf-8')) if mm['core'] == CORE[raw] and mm['sub'] == SUB[sub])['ang']) < 0.15
 
-REDO = {'ADI|TMeOPh': os.path.join(FCHK_DIR, 'redo_ADI_S652.fchk'), 'C-5-DI|TMeOPh': os.path.join(FCHK_DIR, 'redo_TDI2_S652.fchk'),
-        'β-NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI_S652.fchk'), 'NDI|TPh': os.path.join(FCHK_DIR, 'redo_NDI2_S1177.fchk'),
-        'NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI2_S652.fchk')}
+REDO = {'ADI|TMeOPh': os.path.join(FCHK_DIR, 'redo_ADI_S6.fchk'), 'C-5-DI|TMeOPh': os.path.join(FCHK_DIR, 'redo_TDI2_S6.fchk'),
+        'β-NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI_S6.fchk'), 'NDI|TPh': os.path.join(FCHK_DIR, 'redo_NDI2_S10.fchk'),
+        'NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI2_S6.fchk')}
 for key, f in REDO.items():
     d = tdm.read_fchk(f)
     Z = d['Atomic numbers']; X = d['Current cartesian coordinates'].reshape(-1, 3) * 0.529177

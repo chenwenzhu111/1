@@ -9,7 +9,7 @@ https://github.com/chenwenzhu111/1/releases/tag/v1.0-data
 |---|---|---|
 | `top10_cifs.zip` | 195 MB | 27000 Top-10 candidate CIFs (2700 molecules × 10 ranks), organised as `<core>/<mol_idx>/rank_XXXX_sample_XXXXXX.cif`; core names as in the manuscript (β-NDI written `bNDI`) |
 | `06_scan79_fchk.tar.gz` | 529 MB | Gaussian formatted checkpoint files of the 79 scan dimers: `<name>_A.fchk`, `<name>_B.fchk` (monomer fragments in the dimer geometry); directory `06_scan79_fchk/` |
-| `05_tddft_monomers_fchk.tar.gz` | 578 MB | Gaussian fchk of the 27 TD-DFT monomers (3 substituents × 9 cores) and 5 redo monomers with NStates=20; directory `05_tddft_monomers_fchk/` |
+| `05_tddft_monomers_fchk.tar.gz` | 578 MB | Gaussian fchk of the 27 TD-DFT monomers (3 substituents × 9 cores: S8 = DTFMP, S10 = TPh, S6 = TMeOPh) and 5 redo monomers with NStates=20 (`redo_<core>_S6/S10.fchk`); directory `05_tddft_monomers_fchk/` |
 | `06_scan79_slipscan_fchk.tar.gz` | 98 MB | Gaussian fchk + log of the three monomers used for the rigid slip scan (`bPDI_008745_A`, `TDI_008135_A`, `TDI2_000939_A`) and the 12-case monomer fchk (`PDI/C6DI/C5DI_{magic,small,large,herring}_{A,B}.fchk`); directory `06_scan79_slipscan_fchk/` |
 
 Direct download links:

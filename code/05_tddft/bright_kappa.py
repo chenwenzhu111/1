@@ -16,14 +16,14 @@ from fchk_ao import read_fchk as read_plain
 
 CORE = {'5DI': 'DCDI', 'ADI': 'ADI', 'NDI': 'β-NDI', 'NDI2': 'NDI', 'TDI': 'C-6-DI', 'TDI2': 'C-5-DI',
         'bNDI': 'TETDI', 'bPDI': 'PDI', 'cTDI': 'TDI'}
-SUB = {'S1126': 'DTFMP', 'S1177': 'TPh', 'S652': 'TMeOPh'}
+SUB = {'S8': 'DTFMP', 'S10': 'TPh', 'S6': 'TMeOPh'}   # substituent labels S1-S24 (code/common/substituent_ids.py)
 FCHK_DIR = RP.tddft_fchk_dir()
 SLIP_DIR = RP.slipscan_fchk_dir()
-REDO = {'ADI|TMeOPh': os.path.join(FCHK_DIR, 'redo_ADI_S652.fchk'),
-        'C-5-DI|TMeOPh': os.path.join(FCHK_DIR, 'redo_TDI2_S652.fchk'),
-        'β-NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI_S652.fchk'),
-        'NDI|TPh': os.path.join(FCHK_DIR, 'redo_NDI2_S1177.fchk'),
-        'NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI2_S652.fchk')}
+REDO = {'ADI|TMeOPh': os.path.join(FCHK_DIR, 'redo_ADI_S6.fchk'),
+        'C-5-DI|TMeOPh': os.path.join(FCHK_DIR, 'redo_TDI2_S6.fchk'),
+        'β-NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI_S6.fchk'),
+        'NDI|TPh': os.path.join(FCHK_DIR, 'redo_NDI2_S10.fchk'),
+        'NDI|TMeOPh': os.path.join(FCHK_DIR, 'redo_NDI2_S6.fchk')}
 
 
 def NN_pair(Z, X):
@@ -80,7 +80,7 @@ if __name__ == '__main__':
     per = {}
     for f in sorted(glob.glob(os.path.join(FCHK_DIR, '*.fchk'))):
         raw, sub = os.path.basename(f)[:-5].rsplit('_', 1)
-        if sub not in SUB: continue
+        if raw not in CORE or sub not in SUB: continue     # redo_* files are handled below
         c = CORE[raw]
         a, b, st = angles(f, 5)
         per.setdefault(c, []).append((a, b, st['f'], st['state'], SUB[sub]))
@@ -113,7 +113,7 @@ def core_angles():
     per = {}
     for f in sorted(glob.glob(os.path.join(FCHK_DIR, '*.fchk'))):
         raw, sub = os.path.basename(f)[:-5].rsplit('_', 1)
-        if sub not in SUB: continue
+        if raw not in CORE or sub not in SUB: continue     # redo_* files are handled below
         a, b, st = angles(f, 5)
         if st['f'] >= 0.1:
             per.setdefault(CORE[raw], []).append((fold(a), b))

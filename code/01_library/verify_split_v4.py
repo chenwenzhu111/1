@@ -8,7 +8,7 @@ from collections import Counter
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-SRC = RP.data_path('01_library', 'MagicAngle_v4_Top5625.csv')
+SRC = RP.data_path('01_library', 'MagicAngle_v4_Top5184.csv')
 OUT = RP.out_dir('01_library', 'split_by_core_v4')
 os.makedirs(OUT, exist_ok=True)
 

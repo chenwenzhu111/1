@@ -4,6 +4,7 @@ import os
 import sys, os, csv
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common'))
 import repo_paths as RP
+import substituent_ids as SID
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
@@ -20,6 +21,7 @@ index_rows = []
 total = 0
 # the deduplicated per-core files are named by the original core code (C8, C629, ...); the mapping
 # code -> short name is in data/01_library/母核英文名对照_v4.csv
+CLS_ORDER = {'稠环类': 0, '联苯类': 1, '杂环类': 2, '单苯取代类': 3}
 NAME = {}
 with open(RP.data_path('01_library', '母核英文名对照_v4.csv'), 'r', encoding='utf-8-sig', newline='') as f:
     for r in csv.DictReader(f):
@@ -36,6 +38,10 @@ for core in CORES:
         continue
     with open(csv_path, 'r', encoding='utf-8-sig', newline='') as f:
         rows = list(csv.DictReader(f))
+    # molecule index 0001-0300 (and every file named by mol_idx) keeps the order in which the
+    # labels were the cdxml fragment ids ("S<frag>" compared as strings); see substituent_ids.py
+    rows.sort(key=lambda r: (CLS_ORDER[r['sub1_class']], CLS_ORDER[r['sub2_class']],
+                             SID.mol_idx_key(r['sub1']), SID.mol_idx_key(r['sub2'])))
     core_dir = os.path.join(OUT, core)
     os.makedirs(core_dir, exist_ok=True)
     with open(os.path.join(core_dir, 'smiles.txt'), 'w', newline='', encoding='utf-8') as f:

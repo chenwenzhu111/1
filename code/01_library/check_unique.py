@@ -7,7 +7,7 @@ import repo_paths as RP
 from collections import Counter
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-SRC = RP.data_path('01_library', 'MagicAngle_v4_Top5625.csv')
+SRC = RP.data_path('01_library', 'MagicAngle_v4_Top5184.csv')
 with open(SRC, 'r', encoding='utf-8-sig', newline='') as f:
     rows = list(csv.DictReader(f))
 

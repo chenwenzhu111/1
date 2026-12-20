@@ -8,7 +8,8 @@ It contains the molecular library, the UMA energy rankings of all Clari-sampled 
 
 ```
 code/
-  common/            repo_paths.py — repository-relative path helper used by all scripts
+  common/            repo_paths.py — repository-relative path helper used by all scripts;
+                     substituent_ids.py — substituent labels S1-S24 and their cdxml fragment ids
   01_library/        RDKit library construction (9 cores x 24 substituents -> 2700 molecules)
   02_csp_uma/        Clari batch sampling wrapper and UMA ranking/reranking scripts
   03_screening/      Magic-angle geometric screening, infinite-stack test, statistics, sensitivity
@@ -17,7 +18,7 @@ code/
   06_scan79/         Slip-angle scan of 79 predicted dimers: kappa^2, J_C, AICT transfer integrals, UMA E_int
   07_mbpbi/          mb-PBI (COD 8000265) vs PDI/0275 comparison (15-molecule cluster, PXRD, dimers)
 data/
-  01_library/        Molecule index (2700), full 5625 library, core/substituent lists, cdxml inputs
+  01_library/        Molecule index (2700), full 5184 library (24 substituents x 24 x 9), core/substituent lists, cdxml inputs
   02_csp_uma/        UMA energy and rank of all 135000 Clari candidates
   03_screening/      magic_screen_top10.csv (27000 rows) + statistics + sensitivity + intermediate tables
   04_experimental/   14 experimental CIFs and geometric statistics
@@ -96,6 +97,7 @@ Archive of the large files (27000 Top-10 CIFs, Gaussian fchk): Zenodo, https://d
 
 ## Notes on file naming
 
+- Substituents are labelled `S1`-`S24` in the order of SI Fig. S3 (single-phenyl, biphenyl, hetero, fused). The label-to-structure table is `data/01_library/取代基清单_v4.csv` (column `cdxml_fragment` gives the fragment id in `取代基.cdxml`; the file has 24 rows because two cdxml fragments, 74 and 1632, are the same structure). `mol_idx` keeps the order fixed when the labels were the cdxml fragment ids, so the index is unchanged.
 - `core` uses the final names: `C-6-DI`, `C-5-DI`, `PDI`, `TDI`, `DCDI`, `ADI`, `β-NDI`, `NDI`, `TETDI`.
 - `rawcore` is the original directory name used by Clari: `5DI`=DCDI, `ADI`=ADI, `NDI`=β-NDI, `NDI2`=NDI, `TDI`=C-6-DI, `TDI2`=C-5-DI, `bNDI`=TETDI, `bPDI`=PDI, `cTDI`=TDI. In `top10_cifs.zip` β-NDI is written `bNDI`.
 - `rank` in data files is 0-based (0 = lowest UMA energy); the manuscript "位次" is `rank` + 1.

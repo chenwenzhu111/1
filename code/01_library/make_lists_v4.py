@@ -3,6 +3,7 @@
 import sys, os, csv, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'common'))
 import repo_paths as RP
+import substituent_ids as SID
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 
@@ -57,17 +58,25 @@ def classify(smi):
         return "联苯类" if biaryl else "稠环类"
     return "单苯取代类"
 
+# 取代基清单: 只列库中使用的 24 种 (S1-S24); cdxml 片段号另存一列以便追溯,
+# 重复片段 (1632 与 74 为同一结构) 不进入清单
+seen = set()
 sub_rows = []
-for i, s in enumerate(data["subs"], 1):
-    sub_rows.append([f"S{s['frag']}", s["SMILES"], classify(s["SMILES"]), s["MW"]])
+for s in data["subs"]:
+    can = Chem.MolToSmiles(Chem.MolFromSmiles(s["SMILES"]))
+    if can in seen:
+        continue
+    seen.add(can)
+    sub_rows.append([SID.label(s["frag"]), s["SMILES"], classify(s["SMILES"]), s["MW"], s["frag"]])
+sub_rows.sort(key=lambda r: int(r[0][1:]))
 with open(os.path.join(OUT, "取代基清单_v4.csv"), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)
-    w.writerow(["sub", "SMILES", "类别", "MW"])
+    w.writerow(["sub", "SMILES", "类别", "MW", "cdxml_fragment"])
     w.writerows(sub_rows)
 
-print("== 取代基 25 个 (类别) ==")
+print("== 取代基 24 种 (类别) ==")
 for r in sub_rows:
-    print(f"  {r[0]:<6} {r[2]:<6} MW={r[3]:<8} {r[1]}")
+    print(f"  {r[0]:<6} {r[2]:<6} MW={r[3]:<8} cdxml={r[4]:<6} {r[1]}")
 from collections import Counter
 print("类别统计:", dict(Counter(r[2] for r in sub_rows)))
 print("已保存: 母核清单_v4.csv / 取代基清单_v4.csv")
