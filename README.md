@@ -92,8 +92,8 @@ Model weights are not redistributed here; please obtain them from the original r
 
 Manuscript in preparation (v23). Repository: https://github.com/chenwenzhu111/1
 
-Archive of the large files (27000 Top-10 CIFs, Gaussian fchk): Zenodo, https://doi.org/10.5281/zenodo.25438097
-(also attached to GitHub Release v1.0-data).
+Archive of the large files (27000 Top-10 CIFs, Gaussian fchk): Zenodo, https://doi.org/10.5281/zenodo.25438096
+(concept DOI, always resolves to the latest version; also attached to GitHub Release v1.0-data).
 
 ## Notes on file naming
 
