@@ -1,0 +1,22 @@
+{
+  "name": "PMAS (magic-angle stack)",
+  "pair": {
+    "pn_max": 10.0,
+    "la_max": 10.0,
+    "flat_rms_max": 0.15,
+    "flat_max_max": 0.35,
+    "d_range": [3.2, 3.6],
+    "delta_range": [48.0, 61.0],
+    "ovl_min": 0.50
+  },
+  "stack": {
+    "ordinary_pn_max": 15.0,
+    "ordinary_d_range": [3.0, 4.0],
+    "ordinary_ovl_min": 0.10,
+    "max_shift": 3
+  },
+  "search": {
+    "core_min_atoms": 14,
+    "top_n": 10
+  }
+}

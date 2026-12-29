@@ -1,0 +1,10 @@
+%nprocshared=8
+%mem=12GB
+%chk=C-5-DI_td.chk
+%oldchk=C-5-DI_opt.chk
+# td(nstates=20,singlets) b3lyp/6-31g(d) geom=check guess=read scf=tight int=ultrafine
+
+C-5-DI td
+
+0 1
+

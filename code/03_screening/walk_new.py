@@ -5,7 +5,7 @@ import repo_paths as RP
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extend as E, walk_check as W
 R = RP.load_json('03_screening', 'full50.json')
-elig = [r for r in R if r['rank'] < 10 and r.get('hit') == 1]
+elig = [r for r in R if r['rank'] < 10 and r.get('pmas') == 1]
 conf = collections.Counter(); dis = []; br = 0
 for n, r in enumerate(elig):
     path = E.cif_path(dict(rawcore=r['rawcore'], mol_idx=r['mol_idx'], sample=r['sample']))

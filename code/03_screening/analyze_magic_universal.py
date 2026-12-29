@@ -49,11 +49,48 @@ OVL_MIN = 0.50              # 母核重叠比例下限 (交叠面积 / min(两�
 HIT_PROD = dict(X=(2.0, 3.2), Y=(0.0, 2.0), delta=(50.0, 60.0))
 TOP_N = int(os.environ.get('TOP_N', '10'))   # 每分子取能量排名前 N 个 CIF
 WORKERS = int(os.environ.get('WORKERS', '0')) or max(1, (os.cpu_count() or 4) - 2)
+CRITERIA_FILE = os.environ.get('CRITERIA_FILE') or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), 'criteria.json')
+STACK_ORDINARY_PN_MAX = 15.0
+STACK_ORDINARY_D_RANGE = (3.0, 4.0)
+STACK_ORDINARY_OVL_MIN = 0.10
+
+
+def load_criteria(path=None):
+    """Read a JSON criterion file and set the module-level thresholds used by analyze().
+
+    A different file (for example one that defines a herringbone, brickwork or
+    J/X/H-aggregate target) can be passed with the environment variable CRITERIA_FILE
+    or to this function before analyze() is called.
+    """
+    global PAR_TOL, LA_TOL, FLAT_RMS_TOL, FLAT_MAX_TOL, D_RANGE, DELTA_RANGE, OVL_MIN, TOP_N, CORE_MIN
+    import json
+    cfg = json.load(open(path or CRITERIA_FILE, encoding='utf-8-sig'))
+    p = cfg.get('pair', {})
+    s = cfg.get('stack', {})
+    q = cfg.get('search', {})
+    PAR_TOL = float(p.get('pn_max', PAR_TOL))
+    LA_TOL = float(p.get('la_max', LA_TOL))
+    FLAT_RMS_TOL = float(p.get('flat_rms_max', FLAT_RMS_TOL))
+    FLAT_MAX_TOL = float(p.get('flat_max_max', FLAT_MAX_TOL))
+    D_RANGE = tuple(p.get('d_range', D_RANGE))
+    DELTA_RANGE = tuple(p.get('delta_range', DELTA_RANGE))
+    OVL_MIN = float(p.get('ovl_min', OVL_MIN))
+    TOP_N = int(q.get('top_n', TOP_N))
+    CORE_MIN = int(q.get('core_min_atoms', CORE_MIN))
+    for k in ('ordinary_pn_max', 'ordinary_d_range', 'ordinary_ovl_min'):
+        if k in s:
+            globals()['STACK_' + k.upper()] = s[k]
+    return cfg
 try:
     import json as _json
     CORE_MAP = _json.loads(os.environ.get('CORE_MAP_JSON', '') or '{}')
 except ValueError:
     CORE_MAP = {}
+
+
+if os.path.exists(CRITERIA_FILE):
+    load_criteria(CRITERIA_FILE)
 
 
 def strip_esd(s):
@@ -507,7 +544,7 @@ def _row_of(job):
     try:
         r = analyze(f)
     except Exception as e:
-        r = {'file': os.path.basename(f), 'hit': -1, 'hit_old': -1,
+        r = {'file': os.path.basename(f), 'pmas': -1, 'hit_old': -1,
              'loose_hit_old': -1, 'hit_prod': -1, 'err': str(e)}
     g = lambda k: round(r[k], 3) if r.get(k) is not None else ''
     return {
@@ -540,14 +577,14 @@ def main():
         for k, job in enumerate(jobs, 1):
             rows.append(_row_of(job))
             if k % 500 == 0:
-                print(f'  {k}/{len(jobs)} done, hit so far: {sum(x["hit"] == 1 for x in rows)}')
+                print(f'  {k}/{len(jobs)} done, hit so far: {sum(x["pmas"] == 1 for x in rows)}')
     else:
         from multiprocessing import Pool
         with Pool(workers) as pool:
             for k, row in enumerate(pool.imap_unordered(_row_of, jobs, chunksize=8), 1):
                 rows.append(row)
                 if k % 500 == 0:
-                    print(f'  {k}/{len(jobs)} done, hit so far: {sum(x["hit"] == 1 for x in rows)}')
+                    print(f'  {k}/{len(jobs)} done, hit so far: {sum(x["pmas"] == 1 for x in rows)}')
     with open(out_csv, 'w', newline='', encoding='utf-8-sig') as fp:
         w = csv.DictWriter(fp, fieldnames=CSV_COLS)
         w.writeheader()

@@ -8,11 +8,11 @@ ORDER = ['C-6-DI', 'C-5-DI', 'PDI', 'TDI', 'DCDI', 'ADI', 'β-NDI', 'NDI', 'TETD
 R = RP.load_json('03_screening', 'full50.json')
 TOP = [r for r in R if r['rank'] < 10]
 G = {(r['core'], r['mol_idx'], r['rank'], r['sample']): r for r in RP.load_json('03_screening', 'representative_dimer_geometry.json')}
-hits = [r for r in TOP if r['hit'] == 1]
+hits = [r for r in TOP if r['pmas'] == 1]
 mols = collections.defaultdict(int); allm = set()
 for r in TOP:
     m = (r['core'], r['mol_idx']); allm.add(m)
-    if r['hit']: mols[m] += 1
+    if r['pmas']: mols[m] += 1
 S = {'n_cif': len(TOP), 'n_mol': len(allm), 'hit_cif': len(hits),
      'hit_mol': sum(1 for m in allm if mols[m] > 0), 'avg': len(hits) / len(allm)}
 S['n_cifs_with_qualifying_dimer'] = sum(1 for r in TOP if r['stack_class'] in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle', 'finite'))
@@ -24,8 +24,8 @@ S['bins6'] = [sum(1 for m in allm if mols[m] == k) for k in range(6)] + [sum(1 f
 S['mol_le2'] = sum(1 for m in allm if mols[m] <= 2)
 S['mol_1_3'] = sum(1 for m in allm if 1 <= mols[m] <= 3)
 S['mol_ge4'] = sum(1 for m in allm if mols[m] >= 4)
-S['rank_rate'] = [round(100 * sum(1 for r in TOP if r['rank'] == k and r['hit']) / 2700, 1) for k in range(10)]
-S['hit_by_decade'] = [sum(1 for r in R if a <= r['rank'] < a + 10 and r['hit']) for a in range(0, 50, 10)]
+S['rank_rate'] = [round(100 * sum(1 for r in TOP if r['rank'] == k and r['pmas']) / 2700, 1) for k in range(10)]
+S['hit_by_decade'] = [sum(1 for r in R if a <= r['rank'] < a + 10 and r['pmas']) for a in range(0, 50, 10)]
 S['decade_rate'] = [round(100 * x / 27000, 1) for x in S['hit_by_decade']]
 core = {}
 for c in ORDER:
@@ -71,7 +71,7 @@ S['finite_share'] = round(100 * S['stack_class']['finite'] / S['n_cifs_with_qual
 # extra fields: CIFs with no contact at all, ovl-excluded summary, rank-50 rate
 S['ovl_excluded'] = {'n_cifs_passing_d_delta': RP.load_json('03_screening', 'ovl_excluded.json')['n_cifs_passing_d_delta'],
                      'median_best_ovl': round(float(RP.load_json('03_screening', 'ovl_excluded.json')['median_best_ovl']), 3)}
-S['rank50'] = [sum(1 for r in R if r['rank'] == 49 and r['hit']), round(100 * sum(1 for r in R if r['rank'] == 49 and r['hit']) / 2700, 1)]
+S['rank50'] = [sum(1 for r in R if r['rank'] == 49 and r['pmas']), round(100 * sum(1 for r in R if r['rank'] == 49 and r['pmas']) / 2700, 1)]
 S['attrition_cif0'] = sum(1 for r in F if r['stage_contact_counts'] and r['stage_contact_counts'][0] > 0)
 json.dump(S, open(os.path.join(RP.out_dir('03_screening'), 'stats.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(json.dumps(S, ensure_ascii=False, indent=1)[:4000])

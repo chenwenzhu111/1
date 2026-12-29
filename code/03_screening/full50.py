@@ -32,7 +32,7 @@ def job(r):
                 n_qualifying_contacts_full=o.get('n_qualifying_contacts_full'),
                 n_qualifying_contacts_missed=o.get('n_qualifying_contacts_missed'),
                 stack_class=o.get('stack_class'), all_magic_cycle=o.get('all_magic_cycle'), all_magic_cycle_in_window=o.get('all_magic_cycle_in_window'),
-                hit=int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle')),
+                pmas=int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle')),
                 representative_dimer=b, err=o.get('err'))
 
 

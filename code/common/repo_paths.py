@@ -12,8 +12,8 @@ into data/ (or pointed to with the environment variables below):
 
     CIF_ROOT          Top-10 candidate CIFs        data/top10_cifs/        (top10_cifs.zip)
     SCAN79_FCHK       Gaussian fchk of the 79 dimers data/06_scan79_fchk/  (06_scan79_fchk.tar.gz)
-    TDDFT_FCHK        Gaussian fchk of the 27+5 monomers data/05_tddft_monomers_fchk/ (05_tddft_monomers_fchk.tar.gz)
-    SLIPSCAN_FCHK     three monomer fchk + log for the slip scan data/06_scan79_slipscan_fchk/ (06_scan79_slipscan_fchk.tar.gz)
+    CORE_TD_FCHK      Gaussian opt/TD logs and fchk of the nine N-methyl cores data/05_tddft_cores_fchk/ (05_tddft_cores_fchk.tar.gz)
+    SLIPSCAN_FCHK     monomer fchk of the 12-case comparison data/06_scan79_slipscan_fchk/ (06_scan79_slipscan_fchk.tar.gz)
     UMA_WEIGHTS       UMA checkpoint directory (uma-s-1p2.pt, references/) - not redistributed
     CLARI_OUT         Clari batch output root <core>/<mol>/cifs/*.cif - not redistributed (produced by run_batch_local.sh)
     PERF_FCHK         legacy 30-dimer TD-DFT set (not redistributed; see README "Legacy scripts")
@@ -78,8 +78,8 @@ def scan79_fchk_dir():
     return os.environ.get('SCAN79_FCHK', os.path.join(DATA, '06_scan79_fchk'))
 
 
-def tddft_fchk_dir():
-    return os.environ.get('TDDFT_FCHK', os.path.join(DATA, '05_tddft_monomers_fchk'))
+def core_td_fchk_dir():
+    return os.environ.get('CORE_TD_FCHK', os.path.join(DATA, '05_tddft_cores_fchk'))
 
 
 def slipscan_fchk_dir():

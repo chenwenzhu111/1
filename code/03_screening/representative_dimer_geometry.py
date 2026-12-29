@@ -25,7 +25,7 @@ def job(r):
 
 if __name__ == '__main__':
     from multiprocessing import Pool
-    R = [r for r in RP.load_json('03_screening', 'full50.json') if r['rank'] < 10 and r['hit'] == 1]
+    R = [r for r in RP.load_json('03_screening', 'full50.json') if r['rank'] < 10 and r['pmas'] == 1]
     print(len(R))
     t0 = time.time()
     with Pool(20) as p:

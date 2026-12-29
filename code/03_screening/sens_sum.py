@@ -45,8 +45,8 @@ for nm, lim in (('Top-5', 5), ('Top-20', 20), ('All 50', 50)):
     mols = collections.Counter(); allm = set()
     for r in sub:
         m = (r['core'], r['mol_idx']); allm.add(m)
-        if r['hit']: mols[m] += 1
-    cif = sum(1 for r in sub if r['hit'])
+        if r['pmas']: mols[m] += 1
+    cif = sum(1 for r in sub if r['pmas'])
     avg = {c: sum(mols[m] for m in allm if m[0] == c) / 300 for c in ORDER}
     d = dict(perturbation=nm, hit_cifs=cif, hit_rate_pct=round(100 * cif / (2700 * lim), 1),
              hit_molecules=sum(1 for m in allm if mols[m] > 0), mean_hits_per_molecule=avg,

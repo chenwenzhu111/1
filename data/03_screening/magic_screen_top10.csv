@@ -1,4 +1,4 @@
-core,rawcore,mol_idx,rank,sample,energy_eV,energy_source,n_qualifying_dimers,d,L,X,Y,slip,delta,la,ovl,areaA,areaB,nmol_core,core_n,has_qualifying_dimer,hit,stack_class,representative_delta,representative_d,representative_ovl,representative_X,representative_Y,representative_slip,representative_column_slip_angle,stack_period
+core,rawcore,mol_idx,rank,sample,energy_eV,energy_source,n_qualifying_dimers,d,L,X,Y,slip,delta,la,ovl,areaA,areaB,nmol_core,core_n,has_qualifying_dimer,pmas,stack_class,representative_delta,representative_d,representative_ovl,representative_X,representative_Y,representative_slip,representative_column_slip_angle,stack_period
 DCDI,5DI,0001,0,18,-3055.087575,omc,0,,,,,,,,,,,4,54,0,0,none,,,,,,,,
 DCDI,5DI,0001,1,27,-3054.968567,omc,0,,,,,,,,,,,4,54,0,0,none,,,,,,,,
 DCDI,5DI,0001,2,6,-3053.115496,omc,0,,,,,,,,,,,4,54,0,0,none,,,,,,,,

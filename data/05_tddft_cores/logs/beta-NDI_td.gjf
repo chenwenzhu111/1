@@ -1,0 +1,10 @@
+%nprocshared=8
+%mem=12GB
+%chk=beta-NDI_td.chk
+%oldchk=beta-NDI_opt.chk
+# td(nstates=20,singlets) b3lyp/6-31g(d) geom=check guess=read scf=tight int=ultrafine
+
+beta-NDI td
+
+0 1
+

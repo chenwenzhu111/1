@@ -1,0 +1,10 @@
+%nprocshared=8
+%mem=12GB
+%chk=TETDI_td.chk
+%oldchk=TETDI_opt.chk
+# td(nstates=20,singlets) b3lyp/6-31g(d) geom=check guess=read scf=tight int=ultrafine
+
+TETDI td
+
+0 1
+

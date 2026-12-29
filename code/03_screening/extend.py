@@ -20,14 +20,13 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import analyze_magic_universal as A
 
-A.OVL_MIN = 0.50
-A.DELTA_RANGE = (48.0, 61.0)
+A.load_criteria()
 ROOT = RP.cif_root()
 SH = 3
 RCUT = 16.0
-PI_D = (3.0, 4.0)
-PI_PN = 15.0
-PI_OVL = 0.10
+PI_D = tuple(A.STACK_ORDINARY_D_RANGE)
+PI_PN = float(A.STACK_ORDINARY_PN_MAX)
+PI_OVL = float(A.STACK_ORDINARY_OVL_MIN)
 GRID = np.array(list(itertools.product(range(-SH, SH + 1), repeat=3)))
 
 
@@ -224,7 +223,7 @@ def job(r):
     except Exception as e:
         o = {'err': repr(e)[:120]}
     o.update(core=r['core'], rawcore=r['rawcore'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']),
-             hit=int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle')),
+             pmas=int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle')),
              n_qualifying_dimers=int(r['n_qualifying_dimers'] or 0))
     return o
 

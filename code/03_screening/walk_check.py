@@ -83,7 +83,7 @@ def classify(path):
 
 if __name__ == '__main__':
     R = RP.load_json('03_screening', 'extend_all.json')
-    hits = [r for r in R if r.get('hit') == 1]
+    hits = [r for r in R if r.get('pmas') == 1]
     if len(sys.argv) > 1:
         hits = hits[:int(sys.argv[1])]
     agree = collections.Counter(); conf = collections.Counter(); br = 0; dis = []

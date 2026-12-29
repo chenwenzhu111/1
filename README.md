@@ -2,7 +2,7 @@
 
 This repository accompanies the manuscript **"High-Throughput Prediction and Screening of Magic-Angle Stacking in Conjugated Diimide Crystals"** and its Supporting Information.
 
-It contains the molecular library, the UMA energy rankings of all Clari-sampled candidates, the per-CIF geometric screening results, the experimental reference structures, the TD-DFT monomer checks, and the 79-dimer slip-angle scan (inputs, outputs and summary), together with the scripts that produced them.
+It contains the molecular library, the UMA energy rankings of all Clari-sampled candidates, the per-CIF geometric screening results, the experimental reference structures, the TD-DFT checks of the nine N-methyl cores, and the 79-dimer slip-angle scan (inputs, outputs and summary), together with the scripts that produced them.
 
 ## Repository layout
 
@@ -14,15 +14,15 @@ code/
   02_csp_uma/        Clari batch sampling wrapper and UMA ranking/reranking scripts
   03_screening/      Magic-angle geometric screening, infinite-stack test, statistics, sensitivity
   04_experimental/   Analysis of the 14 experimental magic-angle crystals
-  05_tddft/          TD-DFT monomer transition-dipole check (N-N axis proxy)
-  06_scan79/         Slip-angle scan of 79 predicted dimers: kappa^2, J_C, AICT transfer integrals, UMA E_int
+  05_tddft/          TD-DFT bright-state transition dipoles of the nine N-methyl cores (N-N axis proxy, kappa^2)
+  06_scan79/         Slip-angle scan of 79 predicted dimers: kappa^2, J_C, AICT transfer integrals
   07_mbpbi/          mb-PBI (COD 8000265) vs PDI/0275 comparison (15-molecule cluster, PXRD, dimers)
 data/
   01_library/        Molecule index (2700), full 5184 library (24 substituents x 24 x 9), core/substituent lists, cdxml inputs
   02_csp_uma/        UMA energy and rank of all 135000 Clari candidates
   03_screening/      magic_screen_top10.csv (27000 rows) + statistics + sensitivity + intermediate tables
   04_experimental/   14 experimental CIFs and geometric statistics
-  05_tddft_monomers/ 27 monomer TD-DFT results and transition dipoles
+  05_tddft_cores/    TD-DFT results of the nine N-methyl cores (core_td.json, logs)
   06_scan79/         79-dimer summary, source CIFs, Gaussian/AICT inputs, AICT outputs, metadata, summary tables
   07_mbpbi/          mb-PBI comparison data and PDI/0275 Top-10 predicted CIFs
 figures/             Figures used in the manuscript and SI
@@ -38,11 +38,30 @@ See **[DATA_DICTIONARY.md](DATA_DICTIONARY.md)** for the fields of every table.
 
 The data field names follow the manuscript:
 
-- A **qualifying dimer** satisfies the seven geometric criteria of the screening. `n_qualifying_dimers` counts such dimers in a CIF (`has_qualifying_dimer` is 1 if at least one exists); this is a geometric property and does not by itself imply a hit.
-- A **hit** additionally requires that a qualifying dimer lies on an infinite stack. `hit` is 1 only for such CIFs.
+- A **qualifying dimer** satisfies the seven geometric criteria of the screening. `n_qualifying_dimers` counts such dimers in a CIF (`has_qualifying_dimer` is 1 if at least one exists); this is a geometric property and does not by itself imply a PMAS.
+- A **periodic magic-angle stack (PMAS)** additionally requires that a qualifying dimer lies on an infinite stack. `pmas` is 1 only for such CIFs.
 - `stack_class` describes how the qualifying dimer extends along the stack: `self_loop` (period of one molecule; translation self-loop), `multi_molecule_cycle` (a cycle through symmetry-independent molecules, all contacts qualifying), `ordinary_contact_cycle` (the cycle continues through an ordinary π contact), `finite` (no closed cycle), `none` (no qualifying dimer), or `no_core_pair` (no core pair could be identified in the CIF).
-- `representative_*` columns describe the representative dimer of a hit CIF (the qualifying dimer with the largest `ovl` on the infinite stack). `representative_column_slip_angle` is the angle between the net translation vector of the cycle and the N–N long axis; `stack_period` is the number of molecules in the period.
-- In the 79-dimer scan, `th_meV` and `te_meV` are hole and electron transfer integrals, `kappa2` is the bright-state transition-dipole orientation factor, `kappa2_hl` is the HOMO→LUMO transition-charge orientation factor used only as a method check, `JC_meV` is the near-field Coulomb coupling, `Jdd_meV` is the point-dipole coupling of the bright-state dipole, and `Eint_kJmol` is the UMA interaction energy.
+- `representative_*` columns describe the representative dimer of a PMAS CIF (the qualifying dimer with the largest `ovl` on the infinite stack). `representative_column_slip_angle` is the angle between the net translation vector of the cycle and the N–N long axis; `stack_period` is the number of molecules in the period.
+- In the 79-dimer scan, `th_meV` and `te_meV` are hole and electron transfer integrals, `kappa2` is the bright-state transition-dipole orientation factor, `kappa2_hl` is the HOMO→LUMO transition-charge orientation factor used only as a method check, `JC_meV` is the near-field Coulomb coupling, and `Jdd_meV` is the point-dipole coupling of the bright-state dipole.
+
+## Screening criteria
+
+The default PMAS criteria are stored in `code/03_screening/criteria.json`:
+
+```json
+{
+  "name": "PMAS (magic-angle stack)",
+  "pair": {"pn_max": 10.0, "la_max": 10.0, "flat_rms_max": 0.15, "flat_max_max": 0.35,
+           "d_range": [3.2, 3.6], "delta_range": [48.0, 61.0], "ovl_min": 0.50},
+  "stack": {"ordinary_pn_max": 15.0, "ordinary_d_range": [3.0, 4.0], "ordinary_ovl_min": 0.10},
+  "search": {"core_min_atoms": 14, "top_n": 10}
+}
+```
+
+`analyze_magic_universal.load_criteria(path)` reads any file of this form and sets the thresholds used by
+`analyze()`; the infinite-stack test (`extend.py`) uses the `stack` block for the ordinary π contacts that may
+close a cycle. A different criterion file can be selected with the environment variable `CRITERIA_FILE` without
+editing the code, so the same pipeline can be retargeted to another packing motif or tolerance set.
 
 ## Running the code locally
 
@@ -53,11 +72,11 @@ All scripts are plain Python (plus one bash wrapper for Clari batch sampling). T
    | asset | unpack to | needed for |
    |---|---|---|
    | `top10_cifs.zip` | `data/top10_cifs/` | 03_screening, 04_experimental, 05_tddft, 06_scan79, 07_mbpbi (full re-run) |
-   | `06_scan79_fchk.tar.gz` | `data/06_scan79_fchk/` | 06_scan79 (`kappa.py`, `aict_analysis.py`, `bright_kappa.py`) |
-   | `05_tddft_monomers_fchk.tar.gz` | `data/05_tddft_monomers_fchk/` | 05_tddft (`td_vectors.py`, `bright_kappa.py`) |
-   | `06_scan79_slipscan_fchk.tar.gz` | `data/06_scan79_slipscan_fchk/` | 06_scan79 (`scan_jc.py`, `column_n.py`, `column_zero.py`, `kappa.py`) |
+   | `06_scan79_fchk.tar.gz` | `data/06_scan79_fchk/` | 06_scan79 (`kappa.py`, `scan_jc.py`, `aict_analysis.py`) |
+   | `05_tddft_cores_fchk.tar.gz` | `data/05_tddft_cores_fchk/` | 05_tddft (`core_td.py`, `core_kappa.py`) |
+   | `06_scan79_slipscan_fchk.tar.gz` | `data/06_scan79_slipscan_fchk/` | 06_scan79 (`scan_jc.py`, `kappa.py`) |
 
-   Every path can be overridden with an environment variable: `CIF_ROOT`, `SCAN79_FCHK`, `TDDFT_FCHK`, `SLIPSCAN_FCHK`, `UMA_WEIGHTS`, `CLARI_OUT`, `PERF_FCHK` (see the docstring of `code/common/repo_paths.py`).
+   Every path can be overridden with an environment variable: `CIF_ROOT`, `SCAN79_FCHK`, `CORE_TD_FCHK`, `SLIPSCAN_FCHK`, `UMA_WEIGHTS`, `CLARI_OUT`, `PERF_FCHK` (see the docstring of `code/common/repo_paths.py`).
 
 2. **Install the Python dependencies**:
 
@@ -69,7 +88,7 @@ All scripts are plain Python (plus one bash wrapper for Clari batch sampling). T
 
 3. **External programs** (called as command-line tools, not bundled):
 
-   - Gaussian 16 Revision A.03 — TD-DFT of the monomers and dimer single points
+   - Gaussian 16 Revision A.03 — TD-DFT of the nine N-methyl cores and dimer single points
    - AICT (Y. Yi) — orthogonalized-projection transfer integrals
    - Clari (`python -m clari.inference.core/rank/export`) — crystal structure sampling (see `code/02_csp_uma/run_batch_local.sh`)
 
@@ -86,13 +105,13 @@ Many scripts are post-processing steps whose inputs are archived tables and can 
 | `code/06_scan79/stats18.py`, `make_xlsx9.py`, `select_percore.py` | `data/06_scan79/scan79_all.json`, `meta/*.json` | `output/06_scan79/` |
 | `code/07_mbpbi/fig_mbpbi.py`, `fig7_v9.py` | `data/07_mbpbi/` | `output/07_mbpbi/fig_mbpbi.png`, `fig7.png` |
 
-The screening scripts that touch the 27000 CIFs (`run_v12_full.py`, `extend.py`, `funnel.py`, `ovl_excl.py`, `representative_dimer_geometry.py`, `sens.py`, `walk_check.py`) need `top10_cifs.zip` unpacked into `data/top10_cifs/`. The fchk-based scripts (`td_vectors.py`, `kappa.py`, `scan_jc.py`, `column_n.py`, `column_zero.py`, `bright_kappa.py`) need the corresponding fchk release assets. `uma_eint.py` needs the UMA checkpoint (`UMA_WEIGHTS`), and `omc_rerank.py` / `rank_v9.py` / `run_batch_local.sh` need Clari (`CLARI_HOME`, `CKPT`, `CLARI_OUT`).
+The screening scripts that touch the 27000 CIFs (`run_v12_full.py`, `extend.py`, `funnel.py`, `ovl_excl.py`, `representative_dimer_geometry.py`, `sens.py`, `walk_check.py`) need `top10_cifs.zip` unpacked into `data/top10_cifs/`. The fchk-based scripts (`core_td.py`, `core_kappa.py`, `kappa.py`, `scan_jc.py`) need the corresponding fchk release assets, and `omc_rerank.py` / `rank_v9.py` / `run_batch_local.sh` need Clari (`CLARI_HOME`, `CKPT`, `CLARI_OUT`).
 
 ### Software versions used for the production run
 
 - Python 3.12, NumPy, SciPy, RDKit, NetworkX, matplotlib, openpyxl, ASE, PyYAML
 - Clari (`clari-huge` checkpoint) — generative crystal structure prediction
-- UMA (`uma-s-1p2`, task `omc` for ranking, task `omol` for dimer interaction energies)
+- UMA (`uma-s-1p2`, task `omc` for ranking)
 - Gaussian 16 Revision A.03 (B3LYP/6-31G(d) TD-DFT; B3LYP/6-31G(d,p) dimer single points)
 - AICT (orthogonalized projection transfer integrals)
 
