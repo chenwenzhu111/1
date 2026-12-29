@@ -24,7 +24,7 @@ for core, tag in [('PDI', 'bPDI_008745'), ('C-6-DI', 'TDI_008135'), ('C-5-DI', '
             prev = J
         ang = float(np.degrees(np.arctan2(np.hypot(d, Y), zero)))
         R = n * float(np.sqrt(zero ** 2 + Y ** 2 + d ** 2))
-        res.append(dict(n=n, X=float(zero), delta=ang, R=R))
-    out[core] = dict(tag=tag, f=float(mk['f']), rows=res)
-    print(core, ' '.join('n=%d %.1f° (R=%.1f Å)' % (r['n'], r['delta'], r['R']) for r in res))
+        res.append(dict(neighbour_index=n, long_axis_slip_A=float(zero), delta_deg=ang, distance_A=R))
+    out[core] = dict(tag=tag, oscillator_strength=float(mk['f']), rows=res)
+    print(core, ' '.join('n=%d %.1f° (R=%.1f Å)' % (r['neighbour_index'], r['delta_deg'], r['distance_A']) for r in res))
 json.dump(out, open(os.path.join(RP.out_dir('06_scan79'), 'column_zero.json'), 'w'), indent=1)

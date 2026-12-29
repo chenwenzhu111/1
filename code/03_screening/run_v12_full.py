@@ -7,21 +7,21 @@ from multiprocessing import Pool
 import analyze_magic_universal as A
 A.OVL_MIN = 0.50
 A.DELTA_RANGE = (48.0, 61.0)
-COLS = ['core', 'rawcore', 'mol_idx', 'rank', 'sample', 'energy_eV', 'energy_source', 'hit', 'n_ok2',
+COLS = ['core', 'rawcore', 'mol_idx', 'rank', 'sample', 'energy_eV', 'energy_source', 'has_qualifying_dimer', 'n_qualifying_dimers',
         'd', 'L', 'X', 'Y', 'slip', 'delta', 'la', 'ovl', 'areaA', 'areaB', 'nmol_core', 'core_n']
 
 
 def job(r):
-    f = RP.cif_path(r['rawcore'], r['idx'], r['sample'], r['rank'])
+    f = RP.cif_path(r['rawcore'], r['mol_idx'], r['sample'], r['rank'])
     try:
         o = A.analyze(f)
     except Exception as e:
-        o = {'hit': -1, 'err': repr(e)[:80]}
+        o = {'has_qualifying_dimer': -1, 'err': repr(e)[:80]}
     g = lambda k, n=3: round(o[k], n) if o.get(k) is not None else ''
-    return {'core': r['core'], 'rawcore': r['rawcore'], 'mol_idx': r['idx'], 'rank': r['rank'], 'sample': r['sample'],
-            'energy_eV': r['energy'], 'energy_source': r['source'], 'hit': o.get('hit', -1), 'n_ok2': o.get('n_ok2', ''),
+    return {'core': r['core'], 'rawcore': r['rawcore'], 'mol_idx': r['mol_idx'], 'rank': r['rank'], 'sample': r['sample'],
+            'energy_eV': r['energy'], 'energy_source': r['source'], 'has_qualifying_dimer': o.get('has_qualifying_dimer', -1), 'n_qualifying_dimers': o.get('n_qualifying_dimers', ''),
             'd': g('d'), 'L': g('L'), 'X': g('X'), 'Y': g('Y'), 'slip': g('slip'), 'delta': g('delta', 2),
-            'la': g('alpha', 2), 'ovl': g('ovl', 4), 'areaA': g('areaA', 1), 'areaB': g('areaB', 1),
+            'la': g('la', 2), 'ovl': g('ovl', 4), 'areaA': g('areaA', 1), 'areaB': g('areaB', 1),
             'nmol_core': o.get('nmol_core', ''), 'core_n': '/'.join(str(x) for x in o.get('core_n', []))}
 
 
@@ -34,5 +34,5 @@ if __name__ == '__main__':
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(out)
-    print('done %d rows, hits %d, errors %d, %.0fs' % (len(out), sum(1 for x in out if x['hit'] == 1),
-                                                       sum(1 for x in out if x['hit'] == -1), time.time() - t0))
+    print('done %d rows, hits %d, errors %d, %.0fs' % (len(out), sum(1 for x in out if x['has_qualifying_dimer'] == 1),
+                                                       sum(1 for x in out if x['has_qualifying_dimer'] == -1), time.time() - t0))

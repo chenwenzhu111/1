@@ -41,9 +41,9 @@ for c in cases:
     Jdd = k2 ** 0.5 * mA * mB / Rn ** 3 * HART * 1000          # magnitude, meV
     r = np.linalg.norm(XA[:, None] - XB[None], axis=-1)
     JC = float(qA @ (1 / r) @ qB) * HART * 1000
-    rows.append(dict(name=c, delta=meta[c]['delta'], d=meta[c]['d'], Rn=Rn * 0.529177, k2=k2, Jdd=Jdd, JC=JC,
-                     mu=mA))
+    rows.append(dict(name=c, delta=meta[c]['delta'], d=meta[c]['d'], distance_A=Rn * 0.529177,
+                     kappa2=k2, Jdd_meV=Jdd, JC_meV=JC, dipole_magnitude_au=mA))
 json.dump(rows, open(os.path.join(RP.out_dir('06_scan79'), 'kappa.json'), 'w'), indent=1)
 print('%-13s %6s %5s %5s %6s %8s %8s %7s' % ('case', 'delta', 'd', 'R', 'kappa2', 'J_dd', 'J_C', 'J_C/J_dd'))
 for r in rows:
-    print('%-13s %6.1f %5.2f %5.2f %6.3f %8.1f %8.1f %7.1f' % (r['name'], r['delta'], r['d'], r['Rn'], r['k2'], r['Jdd'], r['JC'], r['JC'] / max(r['Jdd'], 1e-9)))
+    print('%-13s %6.1f %5.2f %5.2f %6.3f %8.1f %8.1f %7.1f' % (r['name'], r['delta'], r['d'], r['distance_A'], r['kappa2'], r['Jdd_meV'], r['JC_meV'], r['JC_meV'] / max(r['Jdd_meV'], 1e-9)))

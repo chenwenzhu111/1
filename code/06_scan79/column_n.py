@@ -27,17 +27,23 @@ for core, tag in [('PDI', 'bPDI_008745'), ('C-6-DI', 'TDI_008135'), ('C-5-DI', '
     for m in range(6):
         ref = np.abs(J[m]).max()               # largest |J_n| over the slip scan (cofacial side)
         zero = [dl[k] for k in range(1, len(xs)) if J[m, k - 1] * J[m, k] < 0]
-        res.append(dict(n=m + 1, zero=zero[0] if zero else None, win_max=float(np.abs(J[m][w]).max()),
-                        win_rel=float(np.abs(J[m][w]).max() / ref), ref=float(ref),
-                        pd_win_max=float(np.abs(P[m][w]).max()), pd_ref=float(np.abs(P[m]).max())))
+        res.append(dict(neighbour_index=m + 1, zero_crossing_delta_deg=zero[0] if zero else None,
+                        max_abs_J_in_window_meV=float(np.abs(J[m][w]).max()),
+                        max_abs_J_in_window_over_scan_max=float(np.abs(J[m][w]).max() / ref),
+                        max_abs_J_over_scan_meV=float(ref),
+                        point_dipole_max_abs_J_in_window_meV=float(np.abs(P[m][w]).max()),
+                        point_dipole_max_abs_J_over_scan_meV=float(np.abs(P[m]).max())))
     # Forster-type long-range sum over n>=2 (both sides), relative to its value for the same column with delta = 90 deg
     lr = 2 * (J[1:] ** 2).sum(0)
     i90 = 0
-    out[core] = dict(tag=tag, rows=res, lr_win_rel_max=float(lr[w].max() / lr[i90]), nn_win=float(np.abs(J[0][w]).min()), nn_win_max=float(np.abs(J[0][w]).max()))
+    out[core] = dict(tag=tag, rows=res,
+                     long_range_win_over_cofacial_max=float(lr[w].max() / lr[i90]),
+                     nearest_neighbor_min_abs_J_in_window_meV=float(np.abs(J[0][w]).min()),
+                     nearest_neighbor_max_abs_J_in_window_meV=float(np.abs(J[0][w]).max()))
     print(core, tag)
     for r in res:
         print('  n=%d zero=%s  |J|max in window %.2f meV (%.1f%% of scan max %.1f) | point dipole in window %.2f / %.1f' % (
-            r['n'], '%.1f' % r['zero'] if r['zero'] else '-', r['win_max'], 100 * r['win_rel'], r['ref'], r['pd_win_max'], r['pd_ref']))
+            r['neighbour_index'], '%.1f' % r['zero_crossing_delta_deg'] if r['zero_crossing_delta_deg'] else '-', r['max_abs_J_in_window_meV'], 100 * r['max_abs_J_in_window_over_scan_max'], r['max_abs_J_over_scan_meV'], r['point_dipole_max_abs_J_in_window_meV'], r['point_dipole_max_abs_J_over_scan_meV']))
     print('  sum_{n>=2} J^2 in window / cofacial: max %.3f ; nearest-neighbour |J1| in window %.0f-%.0f meV' % (
-        out[core]['lr_win_rel_max'], out[core]['nn_win'], out[core]['nn_win_max']))
+        out[core]['long_range_win_over_cofacial_max'], out[core]['nearest_neighbor_min_abs_J_in_window_meV'], out[core]['nearest_neighbor_max_abs_J_in_window_meV']))
 json.dump(out, open(os.path.join(RP.out_dir('06_scan79'), 'column_n.json'), 'w'), indent=1)

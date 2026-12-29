@@ -92,8 +92,9 @@ def compare(exp_path, pred_path, n=15, want=False):
             if best is None or rms < best[0]:
                 best = (rms, mirror, np.array(per), allE, allP)
     rms, mirror, per, allE, allP = best
-    out = {'rmsd15': rms, 'n_lt2': int((per < 2.0).sum()), 'mirror': mirror,
-           'per_max': float(per.max()), 'per_med': float(np.median(per))}
+    out = {'rmsd15': rms, 'n_within_2A': int((per < 2.0).sum()), 'mirror_sign': mirror,
+           'per_molecule_max_deviation_A': float(per.max()),
+           'per_molecule_median_deviation_A': float(np.median(per))}
     if want:
         out['E'] = allE; out['P'] = allP; out['sym'] = esym; out['per'] = per
     return out

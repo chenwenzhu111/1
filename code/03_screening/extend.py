@@ -180,8 +180,9 @@ def analyse(path):
     C = contacts(info, M)
     magic = [c for c in C if c['magic']]
     loose = [c for c in C if c['magic'] or c['pi']]
-    out.update(n_ok2_re=n2, n_magic_orig=len(uniq_orig), n_magic_full=len(magic),
-               missed=len(set(c['key'] for c in magic) - uniq_orig))
+    out.update(n_qualifying_dimers_replica=n2, n_qualifying_contacts_baseline=len(uniq_orig),
+               n_qualifying_contacts_full=len(magic),
+               n_qualifying_contacts_missed=len(set(c['key'] for c in magic) - uniq_orig))
     Gs = build_graph(info, magic)
     Gl = build_graph(info, loose)
     kl = {c['key']: k for k, c in enumerate(loose)}
@@ -189,11 +190,11 @@ def analyse(path):
     for k, c in enumerate(magic):
         cyc = cycles_through(Gs, magic, k)
         if c['i'] == c['j']:
-            kind = 'T'
+            kind = 'self_loop'
         elif cyc:
-            kind = 'NT'
+            kind = 'multi_molecule_cycle'
         else:
-            kind = 'mixed' if cycles_through(Gl, loose, kl[c['key']], limit=1) else 'finite'
+            kind = 'ordinary_contact_cycle' if cycles_through(Gl, loose, kl[c['key']], limit=1) else 'finite'
         dcol, per = None, None
         if cyc:
             best = None
@@ -205,15 +206,15 @@ def analyse(path):
                 if best is None or abs(dd - 54.7) < abs(best[0] - 54.7):
                     best = (dd, nm)
             dcol, per = best
-        cls.append(dict(kind=kind, delta=c['delta'], d=c['perp'], ovl=c['ovl'], i=c['i'], j=c['j'],
-                        s=[int(x) for x in c['s']], dcol=dcol, period=per,
-                        col_ok=(dcol is not None and A.DELTA_RANGE[0] <= dcol <= A.DELTA_RANGE[1])))
+        cls.append(dict(stack_class=kind, delta=c['delta'], d=c['perp'], ovl=c['ovl'], i=c['i'], j=c['j'],
+                        s=[int(x) for x in c['s']], column_slip_angle=dcol, stack_period=per,
+                        column_slip_in_window=(dcol is not None and A.DELTA_RANGE[0] <= dcol <= A.DELTA_RANGE[1])))
     out['contacts'] = cls
-    kinds = set(x['kind'] for x in cls)
-    out['cls'] = ('T' if 'T' in kinds else 'NT' if 'NT' in kinds else 'mixed' if 'mixed' in kinds
-                  else 'finite' if 'finite' in kinds else 'none')
-    out['strict'] = int(out['cls'] in ('T', 'NT'))
-    out['strict_col'] = int(any(x['kind'] in ('T', 'NT') and x['col_ok'] for x in cls))
+    kinds = set(x['stack_class'] for x in cls)
+    out['stack_class'] = ('self_loop' if 'self_loop' in kinds else 'multi_molecule_cycle' if 'multi_molecule_cycle' in kinds
+                  else 'ordinary_contact_cycle' if 'ordinary_contact_cycle' in kinds else 'finite' if 'finite' in kinds else 'none')
+    out['all_magic_cycle'] = int(out['stack_class'] in ('self_loop', 'multi_molecule_cycle'))
+    out['all_magic_cycle_in_window'] = int(any(x['stack_class'] in ('self_loop', 'multi_molecule_cycle') and x['column_slip_in_window'] for x in cls))
     return out, (cell, M, mols, info, C)
 
 
@@ -223,7 +224,8 @@ def job(r):
     except Exception as e:
         o = {'err': repr(e)[:120]}
     o.update(core=r['core'], rawcore=r['rawcore'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']),
-             hit=int(r['hit']), n_ok2=int(r['n_ok2'] or 0))
+             hit=int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle')),
+             n_qualifying_dimers=int(r['n_qualifying_dimers'] or 0))
     return o
 
 

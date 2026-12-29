@@ -9,23 +9,23 @@ import extend as E
 A = E.A
 
 CFG = [
-    ('基准', {}),
-    ('ovl −10%（0.45）', dict(OVL_MIN=0.45)),
-    ('ovl +10%（0.55）', dict(OVL_MIN=0.55)),
-    ('d 半宽 −10%（3.22—3.58 Å）', dict(D=(3.22, 3.58))),
-    ('d 半宽 +10%（3.18—3.62 Å）', dict(D=(3.18, 3.62))),
-    ('d 上界 3.68 Å', dict(D=(3.2, 3.68))),
-    ('δ 半宽 −10%（48.65°—60.35°）', dict(DELTA=(48.65, 60.35))),
-    ('δ 半宽 +10%（47.35°—61.65°）', dict(DELTA=(47.35, 61.65))),
-    ('δ 下界 50°', dict(DELTA=(50.0, 61.0))),
-    ('δ 下界 46°', dict(DELTA=(46.0, 61.0))),
-    ('δ 上界 59°', dict(DELTA=(48.0, 59.0))),
-    ('两侧残余耦合均 ≤10%（δ=50.8°—58.9°）', dict(DELTA=(50.8, 58.9))),
-    ('两侧残余耦合均 ≤20%（δ=46.9°—63.4°）', dict(DELTA=(46.9, 63.4))),
-    ('pn、la −10%（9°）', dict(PAR=9.0)),
-    ('pn、la +10%（11°）', dict(PAR=11.0)),
-    ('flat −10%（0.135/0.315 Å）', dict(FLAT=(0.135, 0.315))),
-    ('flat +10%（0.165/0.385 Å）', dict(FLAT=(0.165, 0.385))),
+    ('Baseline', {}),
+    ('ovl −10% (0.45)', dict(OVL_MIN=0.45)),
+    ('ovl +10% (0.55)', dict(OVL_MIN=0.55)),
+    ('d half-width −10% (3.22–3.58 Å)', dict(D=(3.22, 3.58))),
+    ('d half-width +10% (3.18–3.62 Å)', dict(D=(3.18, 3.62))),
+    ('d upper bound 3.68 Å', dict(D=(3.2, 3.68))),
+    ('δ half-width −10% (48.65°–60.35°)', dict(DELTA=(48.65, 60.35))),
+    ('δ half-width +10% (47.35°–61.65°)', dict(DELTA=(47.35, 61.65))),
+    ('δ lower bound 50°', dict(DELTA=(50.0, 61.0))),
+    ('δ lower bound 46°', dict(DELTA=(46.0, 61.0))),
+    ('δ upper bound 59°', dict(DELTA=(48.0, 59.0))),
+    ('Residual coupling on both sides ≤10% (δ=50.8°–58.9°)', dict(DELTA=(50.8, 58.9))),
+    ('Residual coupling on both sides ≤20% (δ=46.9°–63.4°)', dict(DELTA=(46.9, 63.4))),
+    ('pn, la −10% (9°)', dict(PAR=9.0)),
+    ('pn, la +10% (11°)', dict(PAR=11.0)),
+    ('flat −10% (0.135/0.315 Å)', dict(FLAT=(0.135, 0.315))),
+    ('flat +10% (0.165/0.385 Å)', dict(FLAT=(0.165, 0.385))),
 ]
 
 
@@ -41,7 +41,7 @@ def apply(c):
 def job(r):
     try:
         o, _ = E.analyse(E.cif_path(r))
-        return int(o.get('cls') in ('T', 'NT', 'mixed'))
+        return int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle'))
     except Exception:
         return 0
 

@@ -1,6 +1,6 @@
 # Magic-angle stacking in conjugated diimide crystals: data and code archive
 
-This repository accompanies the manuscript **"High-Throughput Prediction and Screening of Magic-Angle Stacking in Conjugated Diimide Crystals"** (v23) and its Supporting Information.
+This repository accompanies the manuscript **"High-Throughput Prediction and Screening of Magic-Angle Stacking in Conjugated Diimide Crystals"** and its Supporting Information.
 
 It contains the molecular library, the UMA energy rankings of all Clari-sampled candidates, the per-CIF geometric screening results, the experimental reference structures, the TD-DFT monomer checks, and the 79-dimer slip-angle scan (inputs, outputs and summary), together with the scripts that produced them.
 
@@ -33,6 +33,16 @@ Large binary files (Gaussian fchk files, the 27000 Top-10 CIFs) are distributed 
 ## Data dictionary
 
 See **[DATA_DICTIONARY.md](DATA_DICTIONARY.md)** for the fields of every table.
+
+## Terminology used in data files
+
+The data field names follow the manuscript:
+
+- A **qualifying dimer** satisfies the seven geometric criteria of the screening. `n_qualifying_dimers` counts such dimers in a CIF (`has_qualifying_dimer` is 1 if at least one exists); this is a geometric property and does not by itself imply a hit.
+- A **hit** additionally requires that a qualifying dimer lies on an infinite stack. `hit` is 1 only for such CIFs.
+- `stack_class` describes how the qualifying dimer extends along the stack: `self_loop` (period of one molecule; translation self-loop), `multi_molecule_cycle` (a cycle through symmetry-independent molecules, all contacts qualifying), `ordinary_contact_cycle` (the cycle continues through an ordinary π contact), `finite` (no closed cycle), `none` (no qualifying dimer), or `no_core_pair` (no core pair could be identified in the CIF).
+- `representative_*` columns describe the representative dimer of a hit CIF (the qualifying dimer with the largest `ovl` on the infinite stack). `representative_column_slip_angle` is the angle between the net translation vector of the cycle and the N–N long axis; `stack_period` is the number of molecules in the period.
+- In the 79-dimer scan, `th_meV` and `te_meV` are hole and electron transfer integrals, `kappa2` is the bright-state transition-dipole orientation factor, `kappa2_hl` is the HOMO→LUMO transition-charge orientation factor used only as a method check, `JC_meV` is the near-field Coulomb coupling, `Jdd_meV` is the point-dipole coupling of the bright-state dipole, and `Eint_kJmol` is the UMA interaction energy.
 
 ## Running the code locally
 
@@ -71,12 +81,12 @@ Many scripts are post-processing steps whose inputs are archived tables and can 
 |---|---|---|
 | `code/01_library/parse_v4.py`, `gen_magic_v4.py`, `dedup_v4.py`, `prepare_batch.py` | `data/01_library/input/*.cdxml` | `output/01_library/` (reproduces `index_2700.csv`, 2700 molecules) |
 | `code/03_screening/eval_v12.py` | `data/03_screening/top10_v9_ranked.csv`, `dimers_all.csv.gz` | statistics on stdout |
-| `code/03_screening/stats.py`, `sens_sum.py` | archived `full50.json.gz`, `funnel.json`, `sens/*.json` | `output/03_screening/stats.json`, `sens.json` |
+| `code/03_screening/stats.py`, `sens_sum.py` | archived `full50.json.gz`, `funnel.json`, `sens/*.json` | `output/03_screening/stats.json`, `sensitivity.json` |
 | `code/04_experimental/exp_contacts.py`, `exp_dimers.py`, `exp_screen.py` | `data/04_experimental/cifs/*.cif` | `output/04_experimental/` |
 | `code/06_scan79/stats18.py`, `make_xlsx9.py`, `select_percore.py` | `data/06_scan79/scan79_all.json`, `meta/*.json` | `output/06_scan79/` |
 | `code/07_mbpbi/fig_mbpbi.py`, `fig7_v9.py` | `data/07_mbpbi/` | `output/07_mbpbi/fig_mbpbi.png`, `fig7.png` |
 
-The screening scripts that touch the 27000 CIFs (`run_v12_full.py`, `extend.py`, `funnel.py`, `ovl_excl.py`, `rep_geom.py`, `sens.py`, `walk_check.py`) need `top10_cifs.zip` unpacked into `data/top10_cifs/`. The fchk-based scripts (`td_vectors.py`, `kappa.py`, `scan_jc.py`, `column_n.py`, `column_zero.py`, `bright_kappa.py`) need the corresponding fchk release assets. `uma_eint.py` needs the UMA checkpoint (`UMA_WEIGHTS`), and `omc_rerank.py` / `rank_v9.py` / `run_batch_local.sh` need Clari (`CLARI_HOME`, `CKPT`, `CLARI_OUT`).
+The screening scripts that touch the 27000 CIFs (`run_v12_full.py`, `extend.py`, `funnel.py`, `ovl_excl.py`, `representative_dimer_geometry.py`, `sens.py`, `walk_check.py`) need `top10_cifs.zip` unpacked into `data/top10_cifs/`. The fchk-based scripts (`td_vectors.py`, `kappa.py`, `scan_jc.py`, `column_n.py`, `column_zero.py`, `bright_kappa.py`) need the corresponding fchk release assets. `uma_eint.py` needs the UMA checkpoint (`UMA_WEIGHTS`), and `omc_rerank.py` / `rank_v9.py` / `run_batch_local.sh` need Clari (`CLARI_HOME`, `CKPT`, `CLARI_OUT`).
 
 ### Software versions used for the production run
 
@@ -90,15 +100,16 @@ Model weights are not redistributed here; please obtain them from the original r
 
 ## How to cite
 
-Manuscript in preparation (v23). Repository: https://github.com/chenwenzhu111/1
+Manuscript: https://github.com/chenwenzhu111/1
 
 Archive of the large files (27000 Top-10 CIFs, Gaussian fchk): Zenodo, https://doi.org/10.5281/zenodo.25438096
 (concept DOI, always resolves to the latest version; also attached to GitHub Release v1.0-data).
 
 ## Notes on file naming
 
-- Substituents are labelled `S1`-`S24` in the order of SI Fig. S3 (single-phenyl, biphenyl, hetero, fused). The label-to-structure table is `data/01_library/取代基清单_v4.csv` (column `cdxml_fragment` gives the fragment id in `取代基.cdxml`; the file has 24 rows because two cdxml fragments, 74 and 1632, are the same structure). `mol_idx` keeps the order fixed when the labels were the cdxml fragment ids, so the index is unchanged.
+- Substituents are labelled `S1`-`S24` in the order of SI Fig. S3 (phenyl, biphenyl, heterocyclic, fused-ring). The label-to-structure table is `data/01_library/substituent_list_v4.csv` (column `cdxml_fragment` gives the fragment id in `input/substituents.cdxml`; the file has 24 rows because two cdxml fragments, 74 and 1632, are the same structure). `mol_idx` keeps the order fixed when the labels were the cdxml fragment ids, so the index is unchanged.
 - `core` uses the final names: `C-6-DI`, `C-5-DI`, `PDI`, `TDI`, `DCDI`, `ADI`, `β-NDI`, `NDI`, `TETDI`.
 - `rawcore` is the original directory name used by Clari: `5DI`=DCDI, `ADI`=ADI, `NDI`=β-NDI, `NDI2`=NDI, `TDI`=C-6-DI, `TDI2`=C-5-DI, `bNDI`=TETDI, `bPDI`=PDI, `cTDI`=TDI. In `top10_cifs.zip` β-NDI is written `bNDI`.
-- `rank` in data files is 0-based (0 = lowest UMA energy); the manuscript "位次" is `rank` + 1.
+- `rank` in data files is 0-based (0 = lowest UMA energy); the manuscript rank is `rank` + 1.
 - `sample` is the Clari sampling index (0–49).
+- `mol_idx` is the molecule index within a core (0001–0300), consistently named across tables. Earlier files used `idx`; all archived tables now use `mol_idx`.

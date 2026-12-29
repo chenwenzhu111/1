@@ -180,15 +180,15 @@ def analyse(path, keep='major'):
 
     for c in neigh:
         if c['face']:
-            c['ovl'], c['aA'], c['aB'] = amu.overlap_ratio(
+            c['ovl'], c['areaA'], c['areaB'] = amu.overlap_ratio(
                 info[c['i']], info[c['j']], c['s'], M)
-            c['magic_d_delta'] = (amu.D_RANGE[0] <= c['perp'] <= amu.D_RANGE[1]
+            c['meets_d_delta_criteria'] = (amu.D_RANGE[0] <= c['perp'] <= amu.D_RANGE[1]
                                   and amu.DELTA_RANGE[0] <= c['delta'] <= amu.DELTA_RANGE[1])
-            c['hit_full'] = bool(c['magic_d_delta'] and c['ovl'] >= amu.OVL_MIN)
+            c['qualifying_dimer'] = bool(c['meets_d_delta_criteria'] and c['ovl'] >= amu.OVL_MIN)
             res['contacts'].append(c)
     res['contacts'].sort(key=lambda c: c['L'])
 
-    magic = [c for c in res['contacts'] if c['magic_d_delta']]
+    magic = [c for c in res['contacts'] if c['meets_d_delta_criteria']]
     res['magic'] = magic
     if magic:
         res['best_ovl'] = max(magic, key=lambda c: c['ovl'])
@@ -206,14 +206,14 @@ def row_of(res, keep, tag=None):
          'geom_warn': res['geom_warn'],
          'core_n': '/'.join(str(x) for x in res['core_n']),
          'n_contacts': len(res['contacts']),
-         'n_magic_d_delta': len(res['magic']),
-         'n_hit_full': sum(1 for c in res['magic'] if c['ovl'] >= amu.OVL_MIN)}
+         'n_meets_d_delta_criteria': len(res['magic']),
+         'n_qualifying_dimers': sum(1 for c in res['magic'] if c['ovl'] >= amu.OVL_MIN)}
     for key in ('shortest', 'best_ovl', 'best_angle'):
         c = res.get(key)
         if not c:
             continue
         for f in ('L', 'perp', 'X', 'Y', 'delta', 'pn', 'la',
-                  'flat_rms', 'flat_max', 'ovl', 'aA', 'aB'):
+                  'flat_rms', 'flat_max', 'ovl', 'areaA', 'areaB'):
             r[f'{key}_{f}'] = round(float(c[f]), 4)
         r[f'{key}_ovl_ge_051'] = int(c['ovl'] >= amu.OVL_MIN)
     return r
@@ -241,11 +241,11 @@ def main():
                              'flat_rms': round(c['flat_rms'], 4),
                              'flat_max': round(c['flat_max'], 4),
                              'ovl': round(c['ovl'], 4),
-                             'aA': round(c['aA'], 2), 'aB': round(c['aB'], 2),
-                             'magic_d_delta': int(c['magic_d_delta']),
-                             'hit_full': int(c['hit_full']),
-                             'shift': ' '.join(str(int(x)) for x in c['s']),
-                             'i': c['i'], 'j': c['j']}
+                             'areaA': round(c['areaA'], 2), 'areaB': round(c['areaB'], 2),
+                             'meets_d_delta_criteria': int(c['meets_d_delta_criteria']),
+                             'qualifying_dimer': int(c['qualifying_dimer']),
+                             'lattice_shift': ' '.join(str(int(x)) for x in c['s']),
+                             'core_i': c['i'], 'core_j': c['j']}
                         detail.append(d)
     # union of keys
     keys = []
@@ -261,8 +261,8 @@ def main():
         for r in rows:
             w.writerow(r)
     dkeys = ['file', 'L', 'd', 'X', 'Y', 'slip', 'delta', 'pn', 'la',
-             'flat_rms', 'flat_max', 'ovl', 'aA', 'aB', 'magic_d_delta',
-             'hit_full', 'shift', 'i', 'j']
+             'flat_rms', 'flat_max', 'ovl', 'areaA', 'areaB', 'meets_d_delta_criteria',
+             'qualifying_dimer', 'lattice_shift', 'core_i', 'core_j']
     with open(os.path.join(OUT_DIR, 'exp_contacts.csv'), 'w', newline='',
               encoding='utf-8-sig') as fp:
         w = csv.DictWriter(fp, fieldnames=dkeys)

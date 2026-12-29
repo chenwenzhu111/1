@@ -20,12 +20,12 @@ LABEL = {'5DI': 'DCDI', 'ADI': 'ADI', 'NDI': 'β-NDI', 'NDI2': 'NDI', 'TDI': 'C-
 index_rows = []
 total = 0
 # the deduplicated per-core files are named by the original core code (C8, C629, ...); the mapping
-# code -> short name is in data/01_library/母核英文名对照_v4.csv
-CLS_ORDER = {'稠环类': 0, '联苯类': 1, '杂环类': 2, '单苯取代类': 3}
+# code -> short name is in data/01_library/core_name_map_v4.csv
+CLS_ORDER = {'fused-ring': 0, 'biphenyl': 1, 'heterocyclic': 2, 'phenyl': 3}
 NAME = {}
-with open(RP.data_path('01_library', '母核英文名对照_v4.csv'), 'r', encoding='utf-8-sig', newline='') as f:
+with open(RP.data_path('01_library', 'core_name_map_v4.csv'), 'r', encoding='utf-8-sig', newline='') as f:
     for r in csv.DictReader(f):
-        NAME[r['简称']] = r['原编号']
+        NAME[r['short_name']] = r['original_code']
 
 for core in CORES:
     csv_path = os.path.join(SRC, f"MagicAngle_v4_{NAME.get(core, core)}_dedup.csv")
@@ -55,6 +55,6 @@ for core in CORES:
 
 with open(os.path.join(OUT, 'index_2700.csv'), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)
-    w.writerow(['core', 'idx', 'sub1', 'sub1_class', 'sub2', 'sub2_class', 'SMILES', 'MW'])
+    w.writerow(['core', 'mol_idx', 'sub1', 'sub1_class', 'sub2', 'sub2_class', 'SMILES', 'MW'])
     w.writerows(index_rows)
 print(f"\n总计 {total} 分子 -> {OUT}")

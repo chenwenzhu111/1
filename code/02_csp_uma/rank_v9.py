@@ -47,6 +47,6 @@ for rc in CORES:
             rows.append([LABEL[rc], rc, idx, k, s, '%.6f' % E[s], src[s]])
 out = RP.out_dir('02_csp_uma')
 with open(os.path.join(out, 'top10_v9.csv'), 'w', newline='', encoding='utf-8') as f:
-    w = csv.writer(f); w.writerow(['core', 'rawcore', 'idx', 'rank', 'sample', 'energy', 'source'])
+    w = csv.writer(f); w.writerow(['core', 'rawcore', 'mol_idx', 'rank', 'sample', 'energy', 'source'])
     w.writerows(rows)
 print(dict(log), 'rows', len(rows), 'molecules with still-missing energies', len(missing), missing[:5])

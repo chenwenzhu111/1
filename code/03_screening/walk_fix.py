@@ -37,6 +37,6 @@ W.partners = partners
 if __name__ == '__main__':
     R = {(r['core'], r['mol_idx'], r['rank']): r for r in RP.load_json('03_screening', 'full50.json')}
     for d in RP.load_json('03_screening', 'walk_vs_graph_disagree.json'):
-        r = R[(d['core'], d['mol'], d['rank'])]
+        r = R[(d['core'], d['mol_idx'], d['rank'])]
         Wr = W.classify(E.cif_path(dict(rawcore=r['rawcore'], mol_idx=r['mol_idx'], sample=r['sample'])))
-        print(d['core'], d['mol'], d['rank'], [(w['kind'], w['f'][0], w['b'][0]) for w in Wr])
+        print(d['core'], d['mol_idx'], d['rank'], [(w['kind'], w['f'][0], w['b'][0]) for w in Wr])

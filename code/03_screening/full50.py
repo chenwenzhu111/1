@@ -10,26 +10,30 @@ import extend as E
 
 def best(cs):
     """representative dimer: prefer contacts on an infinite strict column, then mixed, then nothing"""
-    ok = [c for c in cs if c['kind'] in ('T', 'NT') and c['col_ok']] or [c for c in cs if c['kind'] in ('T', 'NT')] or \
-         [c for c in cs if c['kind'] == 'mixed']
+    ok = [c for c in cs if c['stack_class'] in ('self_loop', 'multi_molecule_cycle') and c['column_slip_in_window']] or [c for c in cs if c['stack_class'] in ('self_loop', 'multi_molecule_cycle')] or \
+         [c for c in cs if c['stack_class'] == 'ordinary_contact_cycle']
     if not ok:
         return None
     c = max(ok, key=lambda x: (x['ovl'] if x['ovl'] is not None else -1))
-    return dict(kind=c['kind'], delta=c['delta'], d=c['d'], ovl=c['ovl'], dcol=c['dcol'], period=c['period'],
-                col_ok=c['col_ok'], i=c['i'], j=c['j'], s=c['s'])
+    return dict(stack_class=c['stack_class'], delta=c['delta'], d=c['d'], ovl=c['ovl'],
+                column_slip_angle=c['column_slip_angle'], stack_period=c['stack_period'],
+                column_slip_in_window=c['column_slip_in_window'], i=c['i'], j=c['j'], s=c['s'])
 
 
 def job(r):
     try:
-        o, _ = E.analyse(E.cif_path(dict(rawcore=r['rawcore'], mol_idx=r['idx'], sample=r['sample'])))
+        o, _ = E.analyse(E.cif_path(dict(rawcore=r['rawcore'], mol_idx=r['mol_idx'], sample=r['sample'])))
     except Exception as e:
         o = {'err': repr(e)[:80]}
     b = best(o.get('contacts', [])) if 'contacts' in o else None
-    return dict(core=r['core'], rawcore=r['rawcore'], mol_idx=r['idx'], rank=int(r['rank']), sample=int(r['sample']),
+    return dict(core=r['core'], rawcore=r['rawcore'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']),
                 nmol=o.get('nmol'), nmol_core=o.get('nmol_core'), bad=o.get('bad'),
-                n_magic_orig=o.get('n_magic_orig'), n_magic_full=o.get('n_magic_full'), missed=o.get('missed'),
-                cls=o.get('cls'), strict=o.get('strict'), strict_col=o.get('strict_col'),
-                hit=int(o.get('cls') in ('T', 'NT', 'mixed')), rep=b, err=o.get('err'))
+                n_qualifying_contacts_baseline=o.get('n_qualifying_contacts_baseline'),
+                n_qualifying_contacts_full=o.get('n_qualifying_contacts_full'),
+                n_qualifying_contacts_missed=o.get('n_qualifying_contacts_missed'),
+                stack_class=o.get('stack_class'), all_magic_cycle=o.get('all_magic_cycle'), all_magic_cycle_in_window=o.get('all_magic_cycle_in_window'),
+                hit=int(o.get('stack_class') in ('self_loop', 'multi_molecule_cycle', 'ordinary_contact_cycle')),
+                representative_dimer=b, err=o.get('err'))
 
 
 if __name__ == '__main__':

@@ -12,13 +12,13 @@ def job(r):
     info = None
     try:
         cell, M, mols, info, bad = E.molinfo(E.cif_path(dict(rawcore=r['rawcore'], mol_idx=r['mol_idx'], sample=r['sample'])))
-        b = r['rep']
+        b = r['representative_dimer']
         i, j, s = b['i'], b['j'], np.array(b['s'], int)
         dc = info[j]['c'] + s @ M - info[i]['c']
-        return dict(core=r['core'], mol_idx=r['mol_idx'], rank=r['rank'], sample=r['sample'], cls=r['cls'],
+        return dict(core=r['core'], mol_idx=r['mol_idx'], rank=r['rank'], sample=r['sample'], stack_class=r['stack_class'],
                     X=abs(float(dc @ info[i]['long'])), Y=abs(float(dc @ info[i]['short'])),
                     slip=float(np.linalg.norm(dc - (dc @ info[i]['n']) * info[i]['n'])),
-                    dcol=b['dcol'], period=b['period'], ovl=b['ovl'], d=b['d'], delta=b['delta'])
+                    column_slip_angle=b['column_slip_angle'], stack_period=b['stack_period'], ovl=b['ovl'], d=b['d'], delta=b['delta'])
     except Exception as e:
         return dict(core=r['core'], mol_idx=r['mol_idx'], rank=r['rank'], sample=r['sample'], err=repr(e)[:60])
 
@@ -30,5 +30,5 @@ if __name__ == '__main__':
     t0 = time.time()
     with Pool(20) as p:
         res = p.map(job, R, chunksize=20)
-    json.dump(res, open(os.path.join(RP.out_dir('03_screening'), 'rep_geom.json'), 'w', encoding='utf-8'))
+    json.dump(res, open(os.path.join(RP.out_dir('03_screening'), 'representative_dimer_geometry.json'), 'w', encoding='utf-8'))
     print('done in %.0f s err %d' % (time.time() - t0, sum(1 for r in res if 'err' in r)))

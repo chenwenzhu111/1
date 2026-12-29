@@ -13,7 +13,7 @@ SRC = RP.data_path('01_library', 'MagicAngle_v4_Top5184.csv')
 OUT = RP.out_dir('01_library', 'split_by_core_v4_dedup')
 os.makedirs(OUT, exist_ok=True)
 
-CLS_ORDER = {'稠环类': 0, '联苯类': 1, '杂环类': 2, '单苯取代类': 3}
+CLS_ORDER = {'fused-ring': 0, 'biphenyl': 1, 'heterocyclic': 2, 'phenyl': 3}
 
 with open(SRC, 'r', encoding='utf-8-sig', newline='') as f:
     rows = list(csv.DictReader(f))

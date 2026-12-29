@@ -74,9 +74,9 @@ def classify(path):
         if st_f == 'end' or st_b == 'end':
             kind = 'finite'
         elif st_f == 'period' and st_b == 'period' and all(lf) and all(lb):
-            kind = 'infinite'
+            kind = 'all_magic_cycle'
         else:
-            kind = 'mixed'
+            kind = 'ordinary_contact_cycle'
         res.append(dict(kind=kind, f=(st_f, lf), b=(st_b, lb), branch=bf + bb))
     return res
 
@@ -89,13 +89,13 @@ if __name__ == '__main__':
     agree = collections.Counter(); conf = collections.Counter(); br = 0; dis = []
     for r in hits:
         W = classify(E.cif_path(r))
-        best = 'infinite' if any(w['kind'] == 'infinite' for w in W) else \
-            'mixed' if any(w['kind'] == 'mixed' for w in W) else 'finite'
-        g = 'infinite' if r['cls'] in ('T', 'NT') else r['cls']
+        best = 'all_magic_cycle' if any(w['kind'] == 'all_magic_cycle' for w in W) else \
+            'ordinary_contact_cycle' if any(w['kind'] == 'ordinary_contact_cycle' for w in W) else 'finite'
+        g = 'all_magic_cycle' if r['stack_class'] in ('self_loop', 'multi_molecule_cycle') else r['stack_class']
         conf[(g, best)] += 1
         br += any(w['branch'] for w in W)
         if g != best:
-            dis.append(dict(core=r['core'], mol=r['mol_idx'], rank=r['rank'], sample=r['sample'], graph=g, walk=best))
+            dis.append(dict(core=r['core'], mol=r['mol_idx'], rank=r['rank'], sample=r['sample'], graph_class=g, walk_class=best))
     print('graph vs walk confusion:')
     for k, v in sorted(conf.items()):
         print('  graph %-9s walk %-9s %5d' % (k[0], k[1], v))

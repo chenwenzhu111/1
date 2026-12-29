@@ -23,7 +23,7 @@ for f in sorted(glob.glob(os.path.join(RP.data_path('04_experimental', 'cifs'), 
                     ovl,_,_=A.overlap_ratio(info[i],info[j],s,M)
                     best.append((mm['L'],mm['perp'],mm['delta'],ovl,mm['X'],mm['Y'],mm['flat_rms'],mm['flat_max'],mm['pn'],mm['la']))
     best=sorted(set(tuple(round(v,3) for v in r) for r in best))
-    print(f'== {b}: hit={o["hit"]} n_ok2={o["n_ok2"]}')
+    print(f'== {b}: has_qualifying_dimer={o["has_qualifying_dimer"]} n_qualifying_dimers={o["n_qualifying_dimers"]}')
     for r in best: print('   L=%.2f d=%.3f delta=%.2f ovl=%.3f X=%.2f Y=%.2f rms=%.3f max=%.3f pn=%.1f la=%.1f'%r)
     for r in best: out.append([b]+list(r))
 with open(os.path.join(RP.out_dir('04_experimental'), 'exp_dimers.csv'), 'w', newline='', encoding='utf-8') as fo:

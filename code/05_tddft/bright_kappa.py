@@ -142,13 +142,13 @@ def kappa_rows():
     The bright dipole of a core is taken from core_angles() (27 monomer fchk + 5 redo fchk, release asset
     05_tddft_monomers_fchk.tar.gz). The monomer geometry (N-N axis, core plane) of each dimer is read from
     the 12 fchk files in 06_scan79_slipscan_fchk.tar.gz; the resulting kappa^2 values are archived in
-    data/06_scan79/scan79_all.json (k2 = bright-state dipole, k2c = HOMO->LUMO transition charge).
+    data/06_scan79/scan79_all.json (kappa2 = bright-state dipole, kappa2_hl = HOMO->LUMO transition charge).
     """
     rows = RP.load_json('06_scan79', 'scan79_all.json')
     if not os.path.exists(os.path.join(SLIP_DIR, '%s_A.fchk' % rows[0]['name'])):
         # the 79-dimers bright-dipole values are already archived
-        return [dict(name=r['name'], core=r['core'], delta=r['delta'], k2b=r['k2'],
-                     ct=None, ca=None, cb=None, k2c=r['k2c']) for r in rows]
+        return [dict(name=r['name'], core=r['core'], delta=r['delta'], kappa2_bright=r['kappa2'],
+                     ct=None, ca=None, cb=None, kappa2_hl=r['kappa2_hl']) for r in rows]
     ang = core_angles()
     out = []
     for r in rows:
@@ -170,8 +170,8 @@ def kappa_rows():
         mA, mB = mus
         ct = mA @ mB; ca = mA @ Rv; cb = mB @ Rv
         k2 = (ct - 3 * ca * cb) ** 2
-        out.append(dict(name=name, core=core, delta=r['delta'], k2b=float(k2),
-                        ct=float(ct), ca=float(ca), cb=float(cb), k2c=r['k2c']))
+        out.append(dict(name=name, core=core, delta=r['delta'], kappa2_bright=float(k2),
+                        ct=float(ct), ca=float(ca), cb=float(cb), kappa2_hl=r['kappa2_hl']))
     return out
 
 
@@ -181,7 +181,7 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'run':
     for c, (a, b) in core_angles().items(): print('  %-7s %+6.1f %+5.1f' % (c, a, b))
     print()
     for r in rows:
-        print('%-10s %-7s %6.1f  k2_bright=%.3f (cosT %+.2f, ca %+.2f, cb %+.2f)%s' % (
-            r['name'], r['core'], r['delta'], r['k2b'], r['ct'], r['ca'], r['cb'],
-            '' if 'k2c' not in r else '  old=%.3f' % r['k2c']))
+        print('%-10s %-7s %6.1f  kappa2_bright=%.3f (cosT %+.2f, ca %+.2f, cb %+.2f)%s' % (
+            r['name'], r['core'], r['delta'], r['kappa2_bright'], r['ct'], r['ca'], r['cb'],
+            '' if 'kappa2_hl' not in r else '  old=%.3f' % r['kappa2_hl']))
     json.dump(rows, open(os.path.join(RP.out_dir('05_tddft'), 'kappa_bright.json'), 'w', encoding='utf-8'), indent=1)

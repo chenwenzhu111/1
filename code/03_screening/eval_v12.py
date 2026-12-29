@@ -11,7 +11,7 @@ dim = collections.defaultdict(list)
 for r in csv.DictReader(gzip.open(DIM, 'rt', encoding='utf-8')):
     if r['d'] in ('', 'ERR'):
         continue
-    dim[(r['rawcore'], r['idx'], int(r['sample']))].append(
+    dim[(r['rawcore'], r['mol_idx'], int(r['sample']))].append(
         tuple(float(r[k]) for k in ('d', 'delta', 'ovl', 'pn', 'la', 'flat_rms', 'flat_max')))
 top = list(csv.DictReader(open(TOP, encoding='utf-8')))
 
@@ -24,8 +24,8 @@ def run(**kw):
     per = collections.defaultdict(lambda: collections.Counter())
     hits = []; molscore = collections.Counter(); mols = set()
     for r in top:
-        key = (r['rawcore'], r['idx'], int(r['sample']))
-        m = (r['core'], r['idx']); mols.add(m)
+        key = (r['rawcore'], r['mol_idx'], int(r['sample']))
+        m = (r['core'], r['mol_idx']); mols.add(m)
         ok = passing(dim.get(key, []), p)
         if ok:
             molscore[m] += 1

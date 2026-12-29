@@ -1,4 +1,4 @@
-﻿core,rawcore,idx,rank,sample,d,delta,ovl,D,flat_rms,stratum,side,tag
+﻿core,rawcore,mol_idx,rank,sample,d,delta,ovl,delta_offset_deg,flat_rms,stratum,side,tag
 C-6-DI,TDI,0084,5,45,3.393673,55.818407,0.677173,1.0827966827546547,0.04439,0.0-1.5,H,TDI_008445
 C-6-DI,TDI,0081,9,35,3.383723,53.330036,0.695043,-1.405574317245346,0.021437,0.0-1.5,J,TDI_008135
 C-6-DI,TDI,0099,3,1,3.397444,56.28797,0.678584,1.5523596827546555,0.078967,1.5-3.5,H,TDI_009901

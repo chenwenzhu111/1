@@ -38,7 +38,7 @@ FLAT_RMS_TOL = 0.15
 FLAT_MAX_TOL = 0.35
 PERP_MAX = 4.0
 X_MAX, Y_MAX = 4.5, 3.0
-HIT = dict(X=(2.4, 3.2), Y=(0.0, 2.0), delta=(49.0, 55.0), alpha=30.0)
+HIT = dict(X=(2.4, 3.2), Y=(0.0, 2.0), delta=(49.0, 55.0), la=30.0)
 CORE_MIN = 14          # 自适应: 剪完取代基后母核至少 14 个重原子 (NDI=20, 下限放宽)
 
 # ---- v2 新判据 (重叠比例版) ----
@@ -364,7 +364,7 @@ def analyze(path, want_detail=False):
                      'flat_rms': flat_rms, 'flat_max': flat_max})
     out = {'file': os.path.basename(path), 'nmol_core': len(info),
            'geom_warn': ngeom_bad, 'core_n': sorted(core_n_seen),
-           'hit': 0, 'hit_old': 0, 'loose_hit_old': 0, 'hit_prod': 0}
+           'has_qualifying_dimer': 0, 'hit_old': 0, 'loose_hit_old': 0, 'hit_prod': 0}
     if len(info) < 1:
         return out
     shifts = [np.array([x, y, z]) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)]
@@ -404,11 +404,11 @@ def analyze(path, want_detail=False):
             info[best['i']], info[best['j']], best['s'], M)
         out.update({'d': best['perp'], 'L': best['L'], 'X': best['X'], 'Y': best['Y'],
                     'slip': best['slip'], 'delta': best['delta'],
-                    'alpha': best['la'], 'n_contacts': len(contacts),
+                    'la': best['la'], 'n_contacts': len(contacts),
                     'n_ok': len(okc),
                     'delta_dev': abs(best['delta'] - 54.7),
                     'ovl': best['ovl'], 'areaA': best['aA'], 'areaB': best['aB']})
-        alpha_ok = best['la'] <= HIT['alpha']
+        alpha_ok = best['la'] <= HIT['la']
         out['loose_hit_old'] = int(len(okc) > 0 and alpha_ok)
         out['hit_old'] = int(len(okc) > 0 and HIT['delta'][0] <= best['delta'] <= HIT['delta'][1]
                              and alpha_ok)
@@ -417,7 +417,7 @@ def analyze(path, want_detail=False):
     if best_prod is not None:
         out['hit_prod'] = int(len(okc_prod) > 0
                               and HIT_PROD['delta'][0] <= best_prod['delta'] <= HIT_PROD['delta'][1]
-                              and best_prod['la'] <= HIT['alpha'])
+                              and best_prod['la'] <= HIT['la'])
     # ---- v2 新判据: par_ok + flat_ok + d∈[3.2,3.6] + delta∈[50,59] + ovl>=0.51 ----
     okc2 = []
     for c in neigh:
@@ -428,24 +428,24 @@ def analyze(path, want_detail=False):
         c['ovl'], c['aA'], c['aB'] = overlap_ratio(info[c['i']], info[c['j']], c['s'], M)
         if c['ovl'] >= OVL_MIN:
             okc2.append(c)
-    out['n_ok2'] = len(okc2)
+    out['n_qualifying_dimers'] = len(okc2)
     if okc2:
         best2 = max(okc2, key=lambda c: c['ovl'])
         out.update({'d': best2['perp'], 'L': best2['L'], 'X': best2['X'], 'Y': best2['Y'],
                     'slip': best2['slip'], 'delta': best2['delta'],
-                    'alpha': best2['la'], 'ovl': best2['ovl'],
+                    'la': best2['la'], 'ovl': best2['ovl'],
                     'areaA': best2['aA'], 'areaB': best2['aB'],
                     'delta_dev': abs(best2['delta'] - 54.7)})
-    out['hit'] = int(len(okc2) > 0)
+    out['has_qualifying_dimer'] = int(len(okc2) > 0)
     if want_detail:
         out['detail'] = {'cell': cell, 'M': M, 'info': info, 'mols': mols,
                          'contacts': contacts, 'prim': best2 if okc2 else best}
     return out
 
 
-CSV_COLS = ['core', 'mol_idx', 'cif', 'hit', 'hit_prod', 'hit_old', 'loose_hit_old',
-            'nmol_core', 'geom_warn', 'core_n', 'd', 'L', 'X', 'Y', 'slip', 'delta', 'alpha',
-            'ovl', 'areaA', 'areaB', 'n_contacts', 'n_ok', 'n_ok2', 'delta_dev']
+CSV_COLS = ['core', 'mol_idx', 'cif', 'has_qualifying_dimer', 'hit_prod', 'hit_old', 'loose_hit_old',
+            'nmol_core', 'geom_warn', 'core_n', 'd', 'L', 'X', 'Y', 'slip', 'delta', 'la',
+            'ovl', 'areaA', 'areaB', 'n_contacts', 'n_ok', 'n_qualifying_dimers', 'delta_dev']
 
 
 def collect_cifs(root):
@@ -512,19 +512,19 @@ def _row_of(job):
     g = lambda k: round(r[k], 3) if r.get(k) is not None else ''
     return {
         'core': core, 'mol_idx': mol, 'cif': os.path.basename(f),
-        'hit': r.get('hit', -1), 'hit_prod': r.get('hit_prod', -1),
+        'has_qualifying_dimer': r.get('has_qualifying_dimer', -1), 'hit_prod': r.get('hit_prod', -1),
         'hit_old': r.get('hit_old', -1),
         'loose_hit_old': r.get('loose_hit_old', -1),
         'nmol_core': r.get('nmol_core', -1), 'geom_warn': r.get('geom_warn', -1),
         'core_n': '/'.join(str(x) for x in r.get('core_n', [])) or '',
         'd': g('d'), 'L': g('L'), 'X': g('X'), 'Y': g('Y'), 'slip': g('slip'),
         'delta': round(r['delta'], 2) if r.get('delta') is not None else '',
-        'alpha': round(r['alpha'], 2) if r.get('alpha') is not None else '',
+        'la': round(r['la'], 2) if r.get('la') is not None else '',
         'ovl': round(r['ovl'], 4) if r.get('ovl') is not None else '',
         'areaA': round(r['areaA'], 1) if r.get('areaA') is not None else '',
         'areaB': round(r['areaB'], 1) if r.get('areaB') is not None else '',
         'n_contacts': r.get('n_contacts', ''), 'n_ok': r.get('n_ok', ''),
-        'n_ok2': r.get('n_ok2', ''),
+        'n_qualifying_dimers': r.get('n_qualifying_dimers', ''),
         'delta_dev': round(r['delta_dev'], 2) if r.get('delta_dev') is not None else '',
     }
 
@@ -553,7 +553,7 @@ def main():
         w.writeheader()
         for row in rows:
             w.writerow(row)
-    n_hit = sum(1 for x in rows if x['hit'] == 1)
+    n_hit = sum(1 for x in rows if x['has_qualifying_dimer'] == 1)
     n_hit_prod = sum(1 for x in rows if x['hit_prod'] == 1)
     n_hit_old = sum(1 for x in rows if x['hit_old'] == 1)
     print(f'DONE: {len(rows)} cif, hit(v2 新判据)={n_hit}, '

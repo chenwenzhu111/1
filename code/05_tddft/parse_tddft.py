@@ -68,7 +68,7 @@ for log in sorted(glob.glob(os.path.join(LOG_DIR, '*.log'))):
         'sub': name.rsplit('_',1)[1],
         'energy_eV': round(r['energy_ev'],3),
         'wavelength_nm': round(r['wavelength'],1),
-        'osc_strength_f': round(r['f'],4),
+        'oscillator_strength': round(r['f'],4),
         'mu_x_D': round(mu_debye[0],3),
         'mu_y_D': round(mu_debye[1],3),
         'mu_z_D': round(mu_debye[2],3),

@@ -55,8 +55,8 @@ def classify(smi):
     rings = ri.AtomRings()
     arom_rings = [r for r in rings if all(m.GetAtomWithIdx(i).GetIsAromatic() for i in r)]
     if not arom_rings:
-        # 无芳香环: 多环稠合或脂环 -> 稠环类
-        return "稠环类"
+        # 无芳香环: 多环稠合或脂环 -> fused-ring
+        return "fused-ring"
     # 环内杂原子 (S/N/O 且非酰亚胺羰基? 直接看芳香环内原子)
     hetero = False
     for r in arom_rings:
@@ -65,9 +65,9 @@ def classify(smi):
             if a.GetSymbol() in ('N', 'O', 'S'):
                 hetero = True
     if hetero:
-        return "杂环类"
+        return "heterocyclic"
     if len(arom_rings) >= 2:
-        # 两个及以上芳香环: 联苯类 (环间单键相连) vs 稠环类 (共享键)
+        # 两个及以上芳香环: biphenyl (环间单键相连) vs fused-ring (共享键)
         shared = set()
         for b in m.GetBonds():
             a1, a2 = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
@@ -86,8 +86,8 @@ def classify(smi):
             if i in ring_idx and j in ring_idx:
                 if not (ring_idx[i] & ring_idx[j]):  # 属于不同环且无共享
                     biaryl = True
-        return "联苯类" if biaryl else "稠环类"
-    return "单苯取代类"
+        return "biphenyl" if biaryl else "fused-ring"
+    return "phenyl"
 
 
 # ---------- 3. 母核模板: N-CH3 甲基上挂 dummy ----------
@@ -187,9 +187,9 @@ if __name__ == "__main__":
         sub_list.append((lbl, smi, cls))
         print(f"  {lbl:<8} {cls:<6} {smi}")
 
-    print(f"\n母核 {len(core_list)} 个, 取代基 {len(sub_list)} 个")
+    print(f"\ncores {len(core_list)} 个, substituents {len(sub_list)} 个")
     print(f"分类统计: " + str({c: sum(1 for _, _, c2 in sub_list if c2 == c) for c in
-                                ['稠环类', '联苯类', '杂环类', '单苯取代类']}))
+                                ['fused-ring', 'biphenyl', 'heterocyclic', 'phenyl']}))
 
     all_rows = []
     fail = 0

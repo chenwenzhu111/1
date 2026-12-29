@@ -20,9 +20,9 @@ if __name__ == '__main__':
     with Pool(12) as p:
         res = p.map(job, tasks, chunksize=2)
     with open(out, 'w', newline='') as f:
-        w = csv.writer(f); w.writerow(['exp', 'idx', 'sample', 'rmsd15', 'n_lt2', 'per_med', 'per_max', 'mirror', 'err'])
+        w = csv.writer(f); w.writerow(['exp_cif', 'mol_idx', 'sample', 'rmsd15', 'n_within_2A', 'per_molecule_median_deviation_A', 'per_molecule_max_deviation_A', 'mirror_sign', 'error'])
         for e, i, s, r in res:
             if r is None: w.writerow([e, i, s, '', '', '', '', '', 'no-iso'])
             elif 'err' in r: w.writerow([e, i, s, '', '', '', '', '', r['err']])
-            else: w.writerow([e, i, s, '%.3f' % r['rmsd15'], r['n_lt2'], '%.3f' % r['per_med'], '%.3f' % r['per_max'], r['mirror'], ''])
+            else: w.writerow([e, i, s, '%.3f' % r['rmsd15'], r['n_within_2A'], '%.3f' % r['per_molecule_median_deviation_A'], '%.3f' % r['per_molecule_max_deviation_A'], r['mirror_sign'], ''])
     print('done %.0fs' % (time.time() - t0))

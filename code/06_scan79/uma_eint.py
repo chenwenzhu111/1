@@ -28,9 +28,9 @@ out = []
 for r in rows:
     meta = json.load(open('%s/%s.json' % (C, r['name']), encoding='utf-8'))
     at = read('%s/%s.xyz' % (C, r['name']))
-    nA = meta['nA']
-    eAB, eA, eB = energy(at), energy(at[:nA]), energy(at[nA:])
+    n_atoms_per_monomer = meta['n_atoms_per_monomer']
+    eAB, eA, eB = energy(at), energy(at[:n_atoms_per_monomer]), energy(at[n_atoms_per_monomer:])
     e = (eAB - eA - eB) * EV2KJ
-    out.append({'name': r['name'], 'core': r['core'], 'delta': r['delta'], 'Eint': e})
+    out.append({'name': r['name'], 'core': r['core'], 'delta': r['delta'], 'Eint_kJmol': e})
     print('%-12s %6.1f  %8.1f kJ/mol' % (r['name'], r['delta'], e), flush=True)
 json.dump(out, open(os.path.join(RP.out_dir('06_scan79'), 'uma_eint.json'), 'w'), indent=1)

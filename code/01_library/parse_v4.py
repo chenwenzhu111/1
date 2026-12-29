@@ -65,14 +65,14 @@ def parse_cdxml(path):
 
 if __name__ == "__main__":
     base = RP.data_path('01_library', 'input')
-    cores = parse_cdxml(os.path.join(base, '魔角母核.cdxml'))
-    subs = parse_cdxml(os.path.join(base, '取代基.cdxml'))
-    print("===== 魔角母核 (9) =====")
+    cores = parse_cdxml(os.path.join(base, 'core_templates.cdxml'))
+    subs = parse_cdxml(os.path.join(base, 'substituents.cdxml'))
+    print("===== core templates (9) =====")
     for c in cores:
         print(f"  frag={c['frag']:<6} MW={c['MW']:<9} {c['SMILES']}")
-    print("===== 取代基 (25) =====")
+    print("===== substituent fragments (25) =====")
     for s in subs:
         print(f"  frag={s['frag']:<6} MW={s['MW']:<9} {s['SMILES']}")
     with open(os.path.join(base, 'parsed_cores_subs.json'), 'w', encoding='utf-8') as f:
         json.dump({"cores": cores, "subs": subs}, f, ensure_ascii=False, indent=1)
-    print(f"\n母核 {len(cores)} 个, 取代基 {len(subs)} 个 -> parsed_cores_subs.json")
+    print(f"\ncores {len(cores)}, substituents {len(subs)} -> parsed_cores_subs.json")

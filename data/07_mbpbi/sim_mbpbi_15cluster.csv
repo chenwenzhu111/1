@@ -1,4 +1,4 @@
-﻿exp,idx,sample,rmsd15,n_lt2,per_med,per_max,mirror,err
+﻿exp_cif,mol_idx,sample,rmsd15,n_within_2A,per_molecule_median_deviation_A,per_molecule_max_deviation_A,mirror_sign,error
 data/04_experimental/cifs/mb-PBI_COD8000265.cif,0275,0,5.021,0,4.667,6.874,-1,
 data/04_experimental/cifs/mb-PBI_COD8000265.cif,0275,1,3.618,5,4.568,4.864,-1,
 data/04_experimental/cifs/mb-PBI_COD8000265.cif,0275,2,,,,,,no-iso

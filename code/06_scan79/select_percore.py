@@ -14,18 +14,18 @@ dim = collections.defaultdict(list)
 for r in csv.DictReader(gzip.open(RP.data_path('03_screening', 'dimers_all.csv.gz'), 'rt', encoding='utf-8')):
     if r['d'] in ('', 'ERR'):
         continue
-    dim[(r['rawcore'], r['idx'], r['sample'])].append(tuple(float(r[k]) for k in ('d', 'delta', 'ovl', 'pn', 'la', 'flat_rms', 'flat_max')))
+    dim[(r['rawcore'], r['mol_idx'], r['sample'])].append(tuple(float(r[k]) for k in ('d', 'delta', 'ovl', 'pn', 'la', 'flat_rms', 'flat_max')))
 pool = collections.defaultdict(list)
 for r in top:
     if r['core'] not in CORES:
         continue
-    L = [x for x in dim.get((r['rawcore'], r['idx'], r['sample']), [])
+    L = [x for x in dim.get((r['rawcore'], r['mol_idx'], r['sample']), [])
          if x[3] < 10 and x[4] < 10 and x[5] <= 0.15 and x[6] <= 0.35 and 3.2 <= x[0] <= 3.6 and x[2] >= 0.50]
     if not L:
         continue
     b = max(L, key=lambda x: x[2])
-    pool[r['core']].append(dict(core=r['core'], rawcore=r['rawcore'], idx=r['idx'], rank=int(r['rank']) + 1, sample=r['sample'],
-                                d=b[0], delta=b[1], ovl=b[2], D=b[1] - TH0, flat_rms=b[5]))
+    pool[r['core']].append(dict(core=r['core'], rawcore=r['rawcore'], mol_idx=r['mol_idx'], rank=int(r['rank']) + 1, sample=r['sample'],
+                                d=b[0], delta=b[1], ovl=b[2], delta_offset_deg=b[1] - TH0, flat_rms=b[5]))
 sel = []
 summary = {}
 for c in CORES:
@@ -36,18 +36,18 @@ for c in CORES:
     used = set()
     for k in range(5):
         for sg, side in ((-1, 'J'), (1, 'H')):
-            C = [p for p in P if EDGES[k] <= abs(p['D']) < EDGES[k + 1] and (p['D'] > 0) == (sg > 0) and p['idx'] not in used]
+            C = [p for p in P if EDGES[k] <= abs(p['delta_offset_deg']) < EDGES[k + 1] and (p['delta_offset_deg'] > 0) == (sg > 0) and p['mol_idx'] not in used]
             if not C:
                 print('EMPTY', c, k, side); continue
             C.sort(key=key)
             q = dict(C[0], stratum='%.1f-%.1f' % (EDGES[k], EDGES[k + 1]), side=side)
-            used.add(q['idx']); sel.append(q)
+            used.add(q['mol_idx']); sel.append(q)
 print(json.dumps(summary, ensure_ascii=False, indent=1))
-sel.sort(key=lambda p: (CORES.index(p['core']), abs(p['D'])))
+sel.sort(key=lambda p: (CORES.index(p['core']), abs(p['delta_offset_deg'])))
 for i, p in enumerate(sel):
-    p['tag'] = '%s_%s%s' % (p['rawcore'], p['idx'], p['sample'].zfill(2))
+    p['tag'] = '%s_%s%s' % (p['rawcore'], p['mol_idx'], p['sample'].zfill(2))
     print('%2d %-6s %-12s %s %s/%s rank%2d d %.3f delta %6.2f D %+6.2f ovl %.3f flat %.3f' % (
-        i + 1, p['core'], p['stratum'], p['side'], p['idx'], p['sample'], p['rank'], p['d'], p['delta'], p['D'], p['ovl'], p['flat_rms']))
+        i + 1, p['core'], p['stratum'], p['side'], p['mol_idx'], p['sample'], p['rank'], p['d'], p['delta'], p['delta_offset_deg'], p['ovl'], p['flat_rms']))
 w = csv.DictWriter(open(os.path.join(RP.out_dir('06_scan79'), 'select_percore.csv'), 'w', newline='', encoding='utf-8-sig'), fieldnames=list(sel[0].keys()))
 w.writeheader(); w.writerows(sel)
 json.dump(summary, open(os.path.join(RP.out_dir('06_scan79'), 'select_percore_summary.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

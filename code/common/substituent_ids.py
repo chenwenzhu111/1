@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Substituent labels S1-S24 used throughout the archive and in SI Fig. S3.
 
-The cdxml input 取代基.cdxml contains 25 fragments. Two of them (fragment 74 and fragment 1632)
+The cdxml input substituents.cdxml contains 25 fragments. Two of them (fragment 74 and fragment 1632)
 are the same canonical structure, so the library uses 24 substituents. Labels are assigned
-after deduplication: sorted by class (单苯取代类, 联苯类, 杂环类, 稠环类) and then by cdxml
-fragment id. The cdxml fragment id is kept in data/01_library/取代基清单_v4.csv
+after deduplication: sorted by class (phenyl, biphenyl, heterocyclic, fused-ring) and then by cdxml
+fragment id. The cdxml fragment id is kept in data/01_library/substituent_list_v4.csv
 (column cdxml_fragment) for traceability to the cdxml file.
 
 The molecule index (mol_idx 0001-0300) and the row order of index_2700.csv were fixed when
@@ -13,7 +13,7 @@ that order, so mol_idx and every file named by it (CIFs, rankings, screening tab
 unchanged after the renumbering.
 """
 
-CLASS_ORDER = ['单苯取代类', '联苯类', '杂环类', '稠环类']
+CLASS_ORDER = ['phenyl', 'biphenyl', 'heterocyclic', 'fused-ring']
 
 # cdxml fragment id -> label, in label order (S1 ... S24; Fig. S3 row by row)
 FRAG_ORDER = ['115', '137', '157', '362', '431', '652', '872', '1126',

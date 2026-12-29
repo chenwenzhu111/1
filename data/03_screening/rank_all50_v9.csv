@@ -1,4 +1,4 @@
-core,rawcore,idx,rank,sample
+core,rawcore,mol_idx,rank,sample
 DCDI,5DI,0001,0,18
 DCDI,5DI,0001,1,27
 DCDI,5DI,0001,2,6

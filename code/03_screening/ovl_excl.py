@@ -29,12 +29,13 @@ def job(r):
 if __name__ == '__main__':
     from multiprocessing import Pool
     F = RP.load_json('03_screening', 'funnel.json')
-    keep = [(i, r) for i, r in enumerate(F) if r['stages'] and r['stages'][4] > 0 and r['stages'][5] == 0]
+    keep = [(i, r) for i, r in enumerate(F) if r['stage_contact_counts'] and r['stage_contact_counts'][4] > 0 and r['stage_contact_counts'][5] == 0]
     rows = list(csv.DictReader(open(RP.data_path('03_screening', 'magic_screen_top10.csv'), encoding='utf-8-sig')))
     sel = [rows[i] for i, r in keep]
     with Pool(20) as p:
         res = p.map(job, sel, chunksize=20)
     v = [x for x in res if x is not None and x >= 0]
     print('n', len(sel), 'with ovl', len(v), 'median best ovl %.3f' % np.median(v), 'max %.3f' % max(v))
-    json.dump(dict(n=len(sel), n_ovl=len(v), median=float(np.median(v)), mx=float(max(v))),
+    json.dump(dict(n_cifs_passing_d_delta=len(sel), n_cifs_with_qualifying_dimer=len(v),
+                   median_best_ovl=float(np.median(v)), max_best_ovl=float(max(v))),
               open(os.path.join(RP.out_dir('03_screening'), 'ovl_excl.json'), 'w'))

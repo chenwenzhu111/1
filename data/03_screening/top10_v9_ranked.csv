@@ -1,4 +1,4 @@
-core,rawcore,idx,rank,sample,energy,source
+core,rawcore,mol_idx,rank,sample,energy,source
 DCDI,5DI,0001,0,18,-3055.087575,omc
 DCDI,5DI,0001,1,27,-3054.968567,omc
 DCDI,5DI,0001,2,6,-3053.115496,omc

@@ -10,13 +10,13 @@ conf = collections.Counter(); dis = []; br = 0
 for n, r in enumerate(elig):
     path = E.cif_path(dict(rawcore=r['rawcore'], mol_idx=r['mol_idx'], sample=r['sample']))
     Wr = W.classify(path)
-    best = 'infinite' if any(w['kind'] == 'infinite' for w in Wr) else \
-        'mixed' if any(w['kind'] == 'mixed' for w in Wr) else 'finite'
-    g = 'infinite' if r['cls'] in ('T', 'NT') else r['cls']
+    best = 'all_magic_cycle' if any(w['kind'] == 'all_magic_cycle' for w in Wr) else \
+        'ordinary_contact_cycle' if any(w['kind'] == 'ordinary_contact_cycle' for w in Wr) else 'finite'
+    g = 'all_magic_cycle' if r['stack_class'] in ('self_loop', 'multi_molecule_cycle') else r['stack_class']
     conf[(g, best)] += 1
     br += any(w['branch'] for w in Wr)
     if g != best:
-        dis.append(dict(core=r['core'], mol=r['mol_idx'], rank=r['rank'], sample=r['sample'], graph=g, walk=best))
+        dis.append(dict(core=r['core'], mol=r['mol_idx'], rank=r['rank'], sample=r['sample'], graph_class=g, walk_class=best))
     if n % 1000 == 0:
         print(n, flush=True)
 for k, v in sorted(conf.items()):

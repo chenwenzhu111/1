@@ -13,7 +13,7 @@ def job(r):
     try:
         cell, M, mols, info, bad = E.molinfo(E.cif_path(r))
         if len(info) < 1:
-            return dict(core=r['core'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']), stages=[0] * 6)
+            return dict(core=r['core'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']), stage_contact_counts=[0] * 6)
         C = E.contacts(info, M)
         st = [len(C)]
         cur = [c for c in C if c['pn'] < A.PAR_TOL and c['la'] < A.LA_TOL]
@@ -27,8 +27,8 @@ def job(r):
         cur = [c for c in cur if c['ovl'] is not None and c['ovl'] >= A.OVL_MIN]
         st.append(len(cur))
     except Exception as e:
-        return dict(core=r['core'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']), stages=None, err=repr(e)[:60])
-    return dict(core=r['core'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']), stages=st)
+        return dict(core=r['core'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']), stage_contact_counts=None, err=repr(e)[:60])
+    return dict(core=r['core'], mol_idx=r['mol_idx'], rank=int(r['rank']), sample=int(r['sample']), stage_contact_counts=st)
 
 
 if __name__ == '__main__':
